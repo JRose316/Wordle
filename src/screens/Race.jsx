@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PLAYERS } from "../lib/config.js";
 import { board, leaders, race, status, usesTiebreakers, points, list } from "../lib/score.js";
 import { fmtLong, monthShort, daysBetween, iso, quarterInfo } from "../lib/dates.js";
@@ -75,6 +75,16 @@ export default function Race({ app }) {
   const { year, q } = period, key = year + q;
   const [slid, setSlid] = useState(null);
   useEffect(() => setSlid(null), [key]);
+  // Keep the slider exactly where it is on screen while everything above it changes
+  const slider = useRef(null), held = useRef(null);
+  const slide = i => { held.current = slider.current.getBoundingClientRect().top; setSlid({ key, i }); };
+  useLayoutEffect(() => {
+    const top = held.current; held.current = null;
+    if (top == null) return;
+    const hold = () => { const d = slider.current ? slider.current.getBoundingClientRect().top - top : 0; if (Math.abs(d) > .5) window.scrollBy(0, d); };
+    hold(); const f = requestAnimationFrame(hold);
+    return () => cancelAnimationFrame(f);
+  }, [slid]);
   const all = entries.filter(e => e.year === year && e.quarter === q);
   const at = slid && slid.key === key ? Math.min(slid.i, all.length - 1) : all.length - 1;
   const moved = at < all.length - 1, now = all.slice(0, at + 1), last = now[at];
@@ -108,7 +118,7 @@ export default function Race({ app }) {
             <div style={{ height: 10 }} />
             <Chips items={PLAYERS} value={sel} onChange={app.setSel} label="Highlight a player" />
             <div className="slide"><label htmlFor="slide">Race on {fmtLong(last.date)}</label>
-              <input id="slide" type="range" min="0" max={all.length - 1} value={at} aria-valuetext={fmtLong(last.date)} onChange={e => setSlid({ key, i: +e.target.value })} /></div>
+              <input id="slide" ref={slider} type="range" min="0" max={all.length - 1} value={at} aria-valuetext={fmtLong(last.date)} onChange={e => slide(+e.target.value)} /></div>
           </section>}
           <SamePoint entries={entries} year={year} q={q} cut={last.date} sel={sel} />
         </main>
