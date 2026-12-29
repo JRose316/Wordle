@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { PLAYERS } from "../lib/config.js";
-import { status, blocks, firstWords, bestWords, easiest, hardest, weekdays, list } from "../lib/score.js";
+import { status, blocks, firstWords, bestWords, easiest, hardest, weekdays } from "../lib/score.js";
 import { iso, fmtShort, fmtLong, monthName, pad2 } from "../lib/dates.js";
 import { Chips, PeriodTabs, Rank, Word, Result, Tile, tone, useWidth } from "../ui/parts.jsx";
 import { PlayerCard } from "../ui/player.jsx";
@@ -79,8 +79,7 @@ export default function Stats({ app }) {
             {sel !== EVERY && <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />}
             {known.length > 0 && <section className="block">
               <h2>{sel}’s average by weekday</h2>
-              {differ && <p className="bw num">{[["green", "Best", low], ["yellow", "Worst", high]].map(([c, l, v]) => <span key={l}><i className={"c-" + c} />{l}: {list(days.filter(d => d.avg != null && +d.avg === v).map(d => d.day))}, {v.toFixed(2)}</span>)}</p>}
-              <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small></div><i className={"fill" + mark(d)} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }} /><span className="v">{d.avg ?? "–"}</span></li>)}</ul>
+              <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small>{mark(d) && <span className="vh">{mark(d) === " on" ? "Best day" : "Worst day"}</span>}</div><i className={"fill" + mark(d)} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }} /><span className="v">{d.avg ?? "–"}</span></li>)}</ul>
             </section>}
           </div>
           <section className="block">
