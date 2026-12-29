@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from "react";
 import { PLAYERS } from "../lib/config.js";
-import { status, blocks, firstWords, bestWords, easiest, hardest, weekdays } from "../lib/score.js";
+import { status, blocks, firstWords, bestWords, easiest, hardest, weekdays, list } from "../lib/score.js";
 import { iso, fmtShort, fmtLong, monthName, pad2 } from "../lib/dates.js";
 import { Chips, PeriodTabs, Rank, Word, Result, Tile, tone, useWidth } from "../ui/parts.jsx";
 import { PlayerCard } from "../ui/player.jsx";
@@ -60,7 +60,10 @@ export default function Stats({ app }) {
   const { period, setPeriod, years, me, openDay } = app, { year, q, all } = period;
   const es = app.entries.filter(e => e.year === year && (all || e.quarter === q));
   const st = status(year, all ? "Q4" : q, es), sel = app.sel || me || EVERY;
-  const days = weekdays(es), known = days.filter(d => d.avg != null).map(d => d.avg), low = Math.min(...known), high = Math.max(...known);
+  // Best and worst go by the two decimals on screen, so days that look tied are called out together.
+  const days = weekdays(es, sel === EVERY ? null : sel).map(d => ({ ...d, avg: d.avg == null ? null : d.avg.toFixed(2) }));
+  const known = days.filter(d => d.avg != null).map(d => +d.avg), low = Math.min(...known), high = Math.max(...known), differ = low < high;
+  const mark = d => (!differ || d.avg == null ? "" : +d.avg === low ? " on" : +d.avg === high ? " worst" : "");
   const table = blocks(es, all), picks = firstWords(es);
   return (
     <>
@@ -73,8 +76,9 @@ export default function Stats({ app }) {
           <PlayerCard name={sel} entries={es} over={st.over} />
           {sel !== EVERY && <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />}
           {known.length > 0 && <section className="block">
-            <h2>Average guesses by day of the week</h2>
-            <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small></div><i className={"fill" + (d.avg === low ? " on" : "")} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }} /><span className="v">{d.avg == null ? "–" : d.avg.toFixed(2)}</span></li>)}</ul>
+            <h2>{sel}’s average by weekday</h2>
+            {differ && <p className="bw num">{[["green", "Best", low], ["yellow", "Worst", high]].map(([c, l, v]) => <span key={l}><i className={"c-" + c} />{l}: {list(days.filter(d => d.avg != null && +d.avg === v).map(d => d.day))}, {v.toFixed(2)}</span>)}</p>}
+            <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small></div><i className={"fill" + mark(d)} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }} /><span className="v">{d.avg ?? "–"}</span></li>)}</ul>
           </section>}
           <section className="block">
             <h2>{all ? "Points each month" : "Points each week"}</h2>

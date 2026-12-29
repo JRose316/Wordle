@@ -67,10 +67,11 @@ export const bestWords = entries => entries.filter(e => e.firstWord && e.answer)
 export const easiest = entries => entries.filter(e => e.done).sort((a, b) => a.avg - b.avg);
 export const hardest = entries => entries.filter(e => e.done).sort((a, b) => b.avg - a.avg);
 
-export function weekdays(entries) {
+// The group's average for each weekday, or one player's own when a name is given.
+export function weekdays(entries, name) {
   return WEEK.map(day => {
-    const d = entries.filter(e => e.done && e.day === day);
-    return { day, picker: DAY_ASSIGN[day], avg: d.length ? d.reduce((t, e) => t + e.avg, 0) / d.length : null };
+    const v = entries.filter(e => e.day === day && (name ? e.guesses[name] != null : e.done)).map(e => (name ? asGuesses(e.guesses[name]) : e.avg));
+    return { day, picker: DAY_ASSIGN[day], avg: v.length ? v.reduce((t, x) => t + x, 0) / v.length : null };
   });
 }
 
