@@ -71,15 +71,18 @@ export default function Stats({ app }) {
       {app.note}
       {!es.length ? <Empty app={app} period={period} /> : (
         <main className="page">
-          <div className="pinned"><Chips items={[EVERY, ...PLAYERS]} value={sel} onChange={app.setSel} label="Player" /></div>
-          <h1 className="slab title" style={{ margin: "20px 0 14px" }}>Statistics</h1>
-          <PlayerCard name={sel} entries={es} over={st.over} />
-          {sel !== EVERY && <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />}
-          {known.length > 0 && <section className="block">
-            <h2>{sel}’s average by weekday</h2>
-            {differ && <p className="bw num">{[["green", "Best", low], ["yellow", "Worst", high]].map(([c, l, v]) => <span key={l}><i className={"c-" + c} />{l}: {list(days.filter(d => d.avg != null && +d.avg === v).map(d => d.day))}, {v.toFixed(2)}</span>)}</p>}
-            <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small></div><i className={"fill" + mark(d)} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }} /><span className="v">{d.avg ?? "–"}</span></li>)}</ul>
-          </section>}
+          {/* The names stay pinned only while this wrapper is on screen. Everything after it is about the whole group. */}
+          <div>
+            <div className="pinned"><Chips items={[EVERY, ...PLAYERS]} value={sel} onChange={app.setSel} label="Player" /></div>
+            <h1 className="slab title" style={{ margin: "20px 0 14px" }}>Statistics</h1>
+            <PlayerCard name={sel} entries={es} over={st.over} />
+            {sel !== EVERY && <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />}
+            {known.length > 0 && <section className="block">
+              <h2>{sel}’s average by weekday</h2>
+              {differ && <p className="bw num">{[["green", "Best", low], ["yellow", "Worst", high]].map(([c, l, v]) => <span key={l}><i className={"c-" + c} />{l}: {list(days.filter(d => d.avg != null && +d.avg === v).map(d => d.day))}, {v.toFixed(2)}</span>)}</p>}
+              <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small></div><i className={"fill" + mark(d)} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }} /><span className="v">{d.avg ?? "–"}</span></li>)}</ul>
+            </section>}
+          </div>
           <section className="block">
             <h2>{all ? "Points each month" : "Points each week"}</h2>
             <table className="pts"><thead><tr><th scope="col">{all ? "Month" : "Week of"}</th>{PLAYERS.map(p => <th key={p} scope="col" className={p === me ? "is-me" : ""}><span>{p}</span></th>)}</tr></thead>
