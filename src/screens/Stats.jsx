@@ -1,10 +1,9 @@
 import { useMemo, useRef, useState } from "react";
 import { PLAYERS } from "../lib/config.js";
-import { status, blocks, firstWords, bestWords, easiest, hardest, weekdays } from "../lib/score.js";
-import { iso, fmtShort, fmtLong, monthName, pad2 } from "../lib/dates.js";
+import { status, blocks, firstWords, bestWords, easiest, hardest, weekdays, blank } from "../lib/score.js";
+import { iso, fmtShort, fmtLong, monthName, monthShort, pad2 } from "../lib/dates.js";
 import { Chips, Header, Rank, Word, Result, Tile, tone, useWidth } from "../ui/parts.jsx";
 import { PlayerCard } from "../ui/player.jsx";
-import { Empty } from "../ui/empty.jsx";
 
 const EVERY = "Everyone";
 
@@ -64,37 +63,38 @@ export default function Stats({ app }) {
   const days = weekdays(es, sel === EVERY ? null : sel).map(d => ({ ...d, avg: d.avg == null ? null : d.avg.toFixed(2) }));
   const known = days.filter(d => d.avg != null).map(d => +d.avg), low = Math.min(...known), high = Math.max(...known), differ = low < high;
   const mark = d => (!differ || d.avg == null ? "" : +d.avg === low ? " on" : +d.avg === high ? " worst" : "");
-  const table = blocks(es, all), picks = firstWords(es);
+  // Before the first scores of a quarter or year, everything shows as zeros
+  const none = !es.length, zeros = PLAYERS.map(() => 0), first = blank(year, all ? "Q1" : q).start;
+  const table = none ? [{ key: 0, label: all ? monthShort(1) : fmtShort(first), pts: zeros }] : blocks(es, all);
+  const picks = none ? PLAYERS.map(name => ({ name, rank: "–", greens: 0, yellows: 0, score: 0 })) : firstWords(es);
   return (
     <>
       <Header app={app} allowAll />
       {app.note}
-      {!es.length ? <Empty app={app} period={period} /> : (
-        <main className="page">
-          {/* The names stay pinned only while this wrapper is on screen. Everything after it is about the whole group. */}
-          <div>
-            <div className="pinned"><Chips items={[EVERY, ...PLAYERS]} value={sel} onChange={app.setSel} label="Player" /></div>
-            <PlayerCard name={sel} entries={es} over={st.over} />
-            {sel !== EVERY && <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />}
-            {known.length > 0 && <section className="block">
-              <h2>{sel}’s average by weekday</h2>
-              <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small></div><i className={"fill" + mark(d)} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }}>{mark(d) && <b>{mark(d) === " on" ? "Best" : "Worst"}</b>}</i><span className="v">{d.avg ?? "–"}</span></li>)}</ul>
-            </section>}
-          </div>
+      <main className="page">
+        {/* The names stay pinned only while this wrapper is on screen. Everything after it is about the whole group. */}
+        <div>
+          <div className="pinned"><Chips items={[EVERY, ...PLAYERS]} value={sel} onChange={app.setSel} label="Player" /></div>
+          <PlayerCard name={sel} entries={es} over={st.over} />
+          {sel !== EVERY && <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />}
           <section className="block">
-            <h2>{all ? "Points each month" : "Points each week"}</h2>
-            <table className="pts"><thead><tr><th scope="col">{all ? "Month" : "Week of"}</th>{PLAYERS.map(p => <th key={p} scope="col" className={p === me ? "is-me" : ""}><span>{p}</span></th>)}</tr></thead>
-              <tbody>{[...table].reverse().map(b => <tr key={b.key}><th scope="row">{b.label}</th>{b.pts.map((v, i) => <td key={i}>{v == null ? "" : v === b.top ? <Tile color="green">{v}</Tile> : v}</td>)}</tr>)}</tbody></table>
+            <h2>{sel}’s average by weekday</h2>
+            <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small></div><i className={"fill" + mark(d)} style={d.avg == null ? { width: 0, minWidth: 0 } : { width: d.avg / high * 100 + "%" }}>{mark(d) && <b>{mark(d) === " on" ? "Best" : "Worst"}</b>}</i><span className="v">{d.avg ?? "–"}</span></li>)}</ul>
           </section>
-          {picks.length > 0 && <section className="block">
-            <h2>1st word points by picker</h2>
-            <ol className="pick num">{picks.map(r => <li key={r.name} style={r.name === me ? { background: "var(--me)" } : undefined}><Rank n={r.rank} />{r.name}<span className="gy"><span><i className="c-green" />{r.greens}<span className="vh">green</span></span><span><i className="c-yellow" />{r.yellows}<span className="vh">yellow</span></span></span><b>{r.score}</b></li>)}</ol>
-          </section>}
-          <Words title="Best 1st words" rows={bestWords(es).slice(0, 5)} right={e => e.fw.score} onOpen={openDay} />
-          <Words title="Easiest days" rows={easiest(es).slice(0, 10)} right={e => e.avg.toFixed(2)} onOpen={openDay} />
-          <Words title="Hardest days" rows={hardest(es).slice(0, 10)} right={e => e.avg.toFixed(2)} onOpen={openDay} />
-        </main>
-      )}
+        </div>
+        <section className="block">
+          <h2>{all ? "Points each month" : "Points each week"}</h2>
+          <table className="pts"><thead><tr><th scope="col">{all ? "Month" : "Week of"}</th>{PLAYERS.map(p => <th key={p} scope="col" className={p === me ? "is-me" : ""}><span>{p}</span></th>)}</tr></thead>
+            <tbody>{[...table].reverse().map(b => <tr key={b.key}><th scope="row">{b.label}</th>{b.pts.map((v, i) => <td key={i}>{v == null ? "" : v === b.top ? <Tile color="green">{v}</Tile> : v}</td>)}</tr>)}</tbody></table>
+        </section>
+        {picks.length > 0 && <section className="block">
+          <h2>1st word points by picker</h2>
+          <ol className="pick num">{picks.map(r => <li key={r.name} style={r.name === me ? { background: "var(--me)" } : undefined}><Rank n={r.rank} plain={none} />{r.name}<span className="gy"><span><i className="c-green" />{r.greens}<span className="vh">green</span></span><span><i className="c-yellow" />{r.yellows}<span className="vh">yellow</span></span></span><b>{r.score}</b></li>)}</ol>
+        </section>}
+        <Words title="Best 1st words" rows={bestWords(es).slice(0, 5)} right={e => e.fw.score} onOpen={openDay} />
+        <Words title="Easiest days" rows={easiest(es).slice(0, 10)} right={e => e.avg.toFixed(2)} onOpen={openDay} />
+        <Words title="Hardest days" rows={hardest(es).slice(0, 10)} right={e => e.avg.toFixed(2)} onOpen={openDay} />
+      </main>
     </>
   );
 }

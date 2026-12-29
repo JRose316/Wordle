@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { PLAYERS, QUARTERS } from "../lib/config.js";
+import { PLAYERS, QUARTERS, DAY_ASSIGN } from "../lib/config.js";
 import { label, letterColors } from "../lib/score.js";
-import { fmtDay } from "../lib/dates.js";
+import { fmtDay, dayName } from "../lib/dates.js";
 
 const PATHS = {
   race: <path d="M4 4v16h16M8 9l4 4 3-2 5 6" />, stats: <path d="M5 20v-7M12 20V4M19 20v-10" />,
@@ -43,6 +43,18 @@ export function DayCard({ e, me, labels, avg, onOpen }) {
   );
 }
 
+// The same card before a day has any scores
+export function BlankDay({ date, me }) {
+  const five = <span className="word">{[0, 1, 2, 3, 4].map(i => <Tile key={i} color="none" />)}</span>;
+  return (
+    <div className="day">
+      <header><b>{fmtDay(date)}</b><span className="sub">{DAY_ASSIGN[dayName(date)]} picks</span></header>
+      <div className="words"><div><small>1st word</small>{five}</div><div><small>Answer</small>{five}</div></div>
+      <div className="res"><Results e={{ guesses: {} }} /><Names me={me} /></div>
+    </div>
+  );
+}
+
 export const Chips = ({ items, value, onChange, label: l }) => <div className={"chips" + (items.length > 7 ? " many" : "")} role="group" aria-label={l}>{items.map(n => <button key={n} aria-pressed={n === value} onClick={() => onChange(n)}>{n}</button>)}</div>;
 
 /* The same header on all four tabs: the title and its two buttons scroll away, the year and quarters stay pinned */
@@ -54,18 +66,18 @@ export function Header({ app, ...tabs }) {
         <h1 className="slab">WHORDLE</h1>
         <button className={"icon" + (app.busy ? " spin" : "")} aria-label="Refresh scores" onClick={app.refresh} disabled={app.busy}><Icon name="refresh" /></button>
       </header>
-      <PeriodTabs period={app.period} setPeriod={app.setPeriod} years={app.years} {...tabs} />
+      <PeriodTabs period={app.period} setPeriod={app.setPeriod} pickYear={app.pickYear} years={app.years} {...tabs} />
     </>
   );
 }
 
 // off: nothing is picked, because what's on screen isn't limited to one quarter
-function PeriodTabs({ period, setPeriod, years, allowAll, off, children }) {
+function PeriodTabs({ period, setPeriod, pickYear, years, allowAll, off, children }) {
   const { year, q, all } = period, whole = allowAll && all;
   return (
     <div className="tabs" role="group" aria-label="Quarter">
       <span className="year">{year}{years.length > 1 && <><Icon name="down" />
-        <select aria-label="Year" value={year} onChange={e => setPeriod(p => ({ ...p, year: +e.target.value }))}>{years.map(y => <option key={y} value={y}>{y}</option>)}</select></>}
+        <select aria-label="Year" value={year} onChange={e => pickYear(+e.target.value)}>{years.map(y => <option key={y} value={y}>{y}</option>)}</select></>}
       </span>
       {QUARTERS.map(x => <button key={x} className="tab" aria-pressed={!off && !whole && q === x} onClick={() => setPeriod(p => ({ ...p, q: x, all: false }))}>{x}</button>)}
       {allowAll && <button className="tab" aria-pressed={!off && !!whole} onClick={() => setPeriod(p => ({ ...p, all: true }))}>All year</button>}

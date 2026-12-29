@@ -37,6 +37,11 @@ export function board(entries, tiebreak) {
   });
   return rows;
 }
+// Before a quarter has any scores: the day to show, and when it starts if that's still ahead
+export function blank(year, q) {
+  const { start, end } = quarterInfo(year, q), today = todayISO();
+  return { date: today > start && today <= end ? today : start, ahead: today < start, start };
+}
 export const leaders = rows => rows.filter(r => r.rank === 1);
 
 export function streaks(entries, name) {

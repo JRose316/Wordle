@@ -1,9 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PLAYERS } from "../lib/config.js";
-import { board, leaders, race, status, usesTiebreakers, points, list } from "../lib/score.js";
+import { board, leaders, race, status, usesTiebreakers, points, list, blank } from "../lib/score.js";
 import { fmtLong, monthShort, daysBetween, iso, quarterInfo, quarterOf, todayISO } from "../lib/dates.js";
-import { DayCard, Header, Rank, Chips, Arrow, useWidth } from "../ui/parts.jsx";
-import { Empty } from "../ui/empty.jsx";
+import { BlankDay, DayCard, Header, Rank, Chips, Arrow, useWidth } from "../ui/parts.jsx";
 
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
 
@@ -96,35 +95,33 @@ export default function Race({ app }) {
   const at = slid && slid.key === key ? Math.min(slid.i, all.length - 1) : all.length - 1;
   const moved = at < all.length - 1, now = all.slice(0, at + 1), last = now[at];
   const st = status(year, q, all);
-  const rows = now.length ? board(now, usesTiebreakers(year, q)) : [];
-  const sel = app.sel && app.sel !== "Everyone" ? app.sel : rows[0]?.name;
+  const rows = board(now, usesTiebreakers(year, q)), none = !last && blank(year, q);
+  const sel = app.sel && app.sel !== "Everyone" ? app.sel : rows[0].name;
   const max = Math.max(1, ...rows.map(r => r.points));
-  const head = last && headline(rows, { over: st.over && !moved, left: st.length - last.dayNum + (last.done ? 0 : 1), name: q });
+  const head = none ? { big: 0, text: `points. ${q} ${year} ${none.ahead ? "starts " + fmtLong(none.start) : "has no scores yet"}` } : headline(rows, { over: st.over && !moved, left: st.length - last.dayNum + (last.done ? 0 : 1), name: q });
   return (
     <>
       <Header app={app}>
         {moved && <button className="reset" onClick={() => setSlid(null)}><span>{st.over ? "Final day" : "Back to today"}</span></button>}
       </Header>
       {app.note}
-      {!last ? <Empty app={app} period={period} /> : (
-        <main className="page race">
-          <DayCard e={last} me={me} labels onOpen={openDay} />
-          <div className="lead"><b className={"num" + (typeof head.big === "string" ? " txt" : "")}>{head.big}</b><p>{head.text}</p></div>
-          <ol>{rows.map(r => (
-            <li key={r.name}><button className={"rowb num" + (r.name === me ? " is-me" : "")} onClick={() => openPlayer(r.name, now, st.over && !moved)}>
-              <Rank n={r.rank} plain={!r.games} /><span className="nm">{r.name}</span><span className="fill" style={{ width: Math.max(0, r.points) / max * 100 + "%" }} /><span className="pt">{r.points}</span><span className="bh">{r.behind ? "−" + r.behind : ""}</span>
-            </button></li>))}</ol>
-          {all.length > 1 && <section className="block">
-            <h2>Points behind first place</h2>
-            <Chart data={race(now)} full={race(all)} info={st} sel={sel} onPick={app.setSel} />
-            <div style={{ height: 10 }} />
-            <Chips items={PLAYERS} value={sel} onChange={app.setSel} label="Highlight a player" />
-            <div className="slide"><label htmlFor="slide">Race on {fmtLong(last.date)}</label>
-              <input id="slide" ref={slider} type="range" min="0" max={all.length - 1} value={at} aria-valuetext={fmtLong(last.date)} onChange={e => slide(+e.target.value)} /></div>
-          </section>}
-          <SamePoint entries={entries} year={year} q={q} cut={last.date} sel={sel} />
-        </main>
-      )}
+      <main className="page race">
+        {none ? <BlankDay date={none.date} me={me} /> : <DayCard e={last} me={me} labels onOpen={openDay} />}
+        <div className="lead"><b className={"num" + (typeof head.big === "string" ? " txt" : "")}>{head.big}</b><p>{head.text}</p></div>
+        <ol>{rows.map(r => (
+          <li key={r.name}><button className={"rowb num" + (r.name === me ? " is-me" : "")} onClick={() => openPlayer(r.name, now, st.over && !moved)}>
+            <Rank n={none ? "–" : r.rank} plain={!r.games} /><span className="nm">{r.name}</span><span className="fill" style={{ width: Math.max(0, r.points) / max * 100 + "%", minWidth: none ? 0 : undefined }} /><span className="pt">{r.points}</span><span className="bh">{r.behind ? "−" + r.behind : ""}</span>
+          </button></li>))}</ol>
+        {all.length > 1 && <section className="block">
+          <h2>Points behind first place</h2>
+          <Chart data={race(now)} full={race(all)} info={st} sel={sel} onPick={app.setSel} />
+          <div style={{ height: 10 }} />
+          <Chips items={PLAYERS} value={sel} onChange={app.setSel} label="Highlight a player" />
+          <div className="slide"><label htmlFor="slide">Race on {fmtLong(last.date)}</label>
+            <input id="slide" ref={slider} type="range" min="0" max={all.length - 1} value={at} aria-valuetext={fmtLong(last.date)} onChange={e => slide(+e.target.value)} /></div>
+        </section>}
+        {last && <SamePoint entries={entries} year={year} q={q} cut={last.date} sel={sel} />}
+      </main>
     </>
   );
 }

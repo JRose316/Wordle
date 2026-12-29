@@ -17,6 +17,7 @@ import Settings from "./screens/Settings.jsx";
 const isAdmin = new URLSearchParams(window.location.search).get("mode") === "manage";
 const TABS = [["race", "Race"], ["stats", "Stats"], ["days", "Days"], ["review", "Review"]];
 const STALE = 5 * 60 * 1000;
+const current = () => ({ year: +todayISO().slice(0, 4), q: quarterOf(todayISO()) });
 
 function useSettings() {
   const [settings, set] = useState(() => { let s = {}; try { s = JSON.parse(localStorage.getItem("whordle-settings")) || {}; } catch { /* first visit */ } return { me: null, theme: "auto", contrast: false, ...s }; });
@@ -41,7 +42,7 @@ export default function App() {
   const [settings, change] = useSettings();
   const [tab, setTab] = useState("race"), [sel, setSel] = useState(settings.me), [sheet, setSheet] = useState(null);
   const [days, setDays] = useState({ filter: "All", find: "", month: null });
-  const [period, setPeriod] = useState(() => ({ year: +todayISO().slice(0, 4), q: quarterOf(todayISO()), all: false }));
+  const [period, setPeriod] = useState(() => ({ ...current(), all: false })), seen = useRef({}), now = useRef(current());
   const [intro, setIntro] = useState(wantsIntro);
   const card = useRef(0), scroll = useRef({}), running = useRef(false), fresh = useRef(0);
 
@@ -54,7 +55,13 @@ export default function App() {
   }, []);
   useEffect(() => {
     refresh();
-    const back = () => { if (!document.hidden && Date.now() - fresh.current > STALE) refresh(); };
+    const back = () => {
+      if (document.hidden) return;
+      if (Date.now() - fresh.current > STALE) refresh();
+      // Left open while a new quarter or year began: move on with it, unless you were looking at another one
+      const was = now.current, is = current();
+      if (was.year !== is.year || was.q !== is.q) { now.current = is; setPeriod(p => (p.year === was.year && p.q === was.q ? { ...p, ...is } : p)); }
+    };
     document.addEventListener("visibilitychange", back);
     return () => document.removeEventListener("visibilitychange", back);
   }, [refresh]);
@@ -69,9 +76,16 @@ export default function App() {
   };
 
   const entries = data?.entries || [], thisYear = +todayISO().slice(0, 4), close = () => setSheet(null);
-  const years = [...new Set([...entries.map(e => e.year), thisYear])].sort();
+  // Next year joins the list in December, blank until its first scores
+  const years = [...new Set([...entries.map(e => e.year), thisYear, ...(todayISO().slice(5, 7) === "12" ? [thisYear + 1] : [])])].sort();
+  // Each year reopens on the quarter you last had there, or else its latest one with scores, or Q1
+  const pickYear = year => {
+    const has = [...new Set(entries.filter(e => e.year === year).map(e => e.quarter))].sort(), is = current();
+    seen.current[period.year] = period.q;
+    setPeriod({ ...period, year, q: seen.current[year] || has[has.length - 1] || (year === is.year ? is.q : "Q1") });
+  };
   const app = {
-    entries, period, setPeriod, years, me: settings.me, sel, setSel, busy, refresh, go, card, days, setDays,
+    entries, period, setPeriod, pickYear, years, me: settings.me, sel, setSel, busy, refresh, go, card, days, setDays,
     openDay: date => setSheet({ day: date }), openPlayer: (name, es, over) => setSheet({ name, es, over }), openSettings: () => setSheet({ settings: true }),
     note: failed && data && <div className="note" role="alert"><p>Couldn’t get the latest scores. These are from {ago(data.at)}.</p><button className="btn" onClick={refresh} disabled={busy}>{busy ? "Trying..." : "Try again"}</button></div>
   };
