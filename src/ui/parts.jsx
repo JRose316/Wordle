@@ -44,14 +44,7 @@ export function DayCard({ e, me, labels, avg, onOpen }) {
   );
 }
 
-export function Chips({ items, value, onChange, label: l }) {
-  const ref = useRef(null);
-  useEffect(() => {
-    const el = ref.current, on = el?.querySelector('[aria-pressed="true"]');
-    if (on) el.scrollTo({ left: on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2, behavior: "smooth" });
-  }, [value]);
-  return <div className="chips" ref={ref} role="group" aria-label={l} style={{ position: "relative" }}>{items.map(n => <button key={n} aria-pressed={n === value} onClick={() => onChange(n)}>{n}</button>)}</div>;
-}
+export const Chips = ({ items, value, onChange, label: l }) => <div className={"chips" + (items.length > 7 ? " many" : "")} role="group" aria-label={l}>{items.map(n => <button key={n} aria-pressed={n === value} onClick={() => onChange(n)}>{n}</button>)}</div>;
 
 export function PeriodTabs({ period, setPeriod, years, allowAll, children }) {
   const { year, q, all } = period, whole = allowAll && all;
