@@ -30,6 +30,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.json" />
+    <script>
+      // Added to the Home Screen from the admin address, the icon opens the admin address.
+      if (new URLSearchParams(location.search).get("mode") === "manage")
+        document.querySelector('link[rel="manifest"]').href = "/manifest-admin.json";
+    </script>
     <title>Whordle</title>
     <style>
       body { margin: 0; padding: 0; }
