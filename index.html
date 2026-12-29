@@ -20,11 +20,11 @@
       }, true);
     </script>
     <script>
-      // Which version to show: the admin address gets the redesign now,
-      // everyone else gets it on January 1, 2027 (their phone's own clock).
+      // Which version to show: the admin address and the view-only test address (?try=new) get the
+      // redesign now, everyone else gets it on January 1, 2027 (their phone's own clock).
       (function () {
-        var admin = new URLSearchParams(location.search).get("mode") === "manage";
-        var isNew = admin || Date.now() >= new Date(2027, 0, 1).getTime();
+        var ask = new URLSearchParams(location.search);
+        var isNew = ask.get("mode") === "manage" || ask.get("try") === "new" || Date.now() >= new Date(2027, 0, 1).getTime();
         window.__WHORDLE_NEW__ = isNew;
         var theme = "auto", contrast = false;
         try {
@@ -47,9 +47,11 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.json" />
     <script>
-      // Added to the Home Screen from the admin address, the icon opens the admin address.
-      if (new URLSearchParams(location.search).get("mode") === "manage")
-        document.querySelector('link[rel="manifest"]').href = "/manifest-admin.json";
+      // Added to the Home Screen from the admin or test address, the icon opens that same address.
+      (function () {
+        var ask = new URLSearchParams(location.search), own = ask.get("mode") === "manage" ? "admin" : ask.get("try") === "new" ? "new" : "";
+        if (own) document.querySelector('link[rel="manifest"]').href = "/manifest-" + own + ".json";
+      })();
     </script>
     <title>Whordle</title>
     <style>
