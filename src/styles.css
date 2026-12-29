@@ -208,6 +208,13 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
 /* ── Review ── */
 .reel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 10px 16px 0; scroll-padding: 0 16px; }
 .reel::-webkit-scrollbar { display: none; }
+/* Review is exactly one screen, so it only moves sideways. Very short screens, and the "couldn't refresh" note, still scroll. */
+@media (min-height: 665px) {
+  html:has(.reel):not(:has(.note)), html:has(.reel):not(:has(.note)) body { overflow: hidden; overscroll-behavior: none; }
+  .app:has(.reel):not(:has(.note)) { height: 100dvh; min-height: 0; padding-bottom: 0; overflow: hidden; }
+  .app:has(.reel):not(:has(.note)), .app:has(.reel):not(:has(.note)) .reel, .app:has(.reel):not(:has(.note)) .reel * { touch-action: pan-x pinch-zoom; }
+  .app:has(.reel):not(:has(.note)) .reel { overflow-y: hidden; } .app:has(.reel):not(:has(.note)) .reel article { height: calc(100dvh - var(--top) - var(--bottom) - var(--nav) - 45px - 22px - var(--rise, 0px)); }
+}
 .reel article { flex: 0 0 calc(100% - 22px); scroll-snap-align: center; height: max(560px, calc(100dvh - var(--top) - var(--bottom) - var(--nav) - 45px - 22px - var(--rise, 0px))); border-radius: 6px; padding: 20px 18px 18px; display: flex; flex-direction: column; container-type: size; overflow: hidden; }
 .k-white { --ink: #000; --sub: #5a5e60; background: #fff; color: #000; border: 1px solid #d3d6da; } .k-black { background: var(--night); color: #fff; } .k-light { background: #d3d6da; color: #000; } .k-gray { background: #5f6366; color: #fff; }
 .k-green { background: var(--deep-green); color: #fff; } .k-yellow { background: var(--deep-yellow); color: #000; }
