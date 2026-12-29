@@ -7,7 +7,6 @@ import { PlayerCard } from "../ui/player.jsx";
 import { Empty } from "../ui/empty.jsx";
 
 const EVERY = "Everyone";
-const groupTone = a => (a == null ? "none" : Math.round(a) >= 7 ? "dark" : tone(Math.round(a)));
 
 function Year({ entries, year, months, sel, onOpen }) {
   const [ref, W] = useWidth(), [hit, setHit] = useState(null), hold = useRef(null), box = useRef(null);
@@ -27,13 +26,13 @@ function Year({ entries, year, months, sel, onOpen }) {
     const d = Math.round((py - 22 - g.size / 2) / g.row) + 1;
     return best < g.col && d >= 1 && d <= 31 ? by.get(iso(year, m + 1, d)) || null : null;
   };
-  const tones = e => (!e ? "none" : sel === EVERY ? groupTone(e.avg) : tone(e.guesses[sel]));
+  const tones = e => (e ? tone(e.guesses[sel]) : "none");
   const end = () => { hold.current = null; setHit(null); };
   return (
     <section className="block" ref={ref}>
       <div className="calhead" aria-live="off">{hit
-        ? <div className="read">{sel === EVERY ? <Tile color={groupTone(hit.avg)}>{hit.avg ? Math.round(hit.avg) : ""}</Tile> : <Result g={hit.guesses[sel]} />}{fmtLong(hit.date)}</div>
-        : <><h2>{sel === EVERY ? "Everyone’s" : sel + "’s"} {year}</h2><div className="key">{[["green", "1–3"], ["yellow", "4–5"], ["gray", "6"], ["dark", "X"]].map(([c, l]) => <span key={c}><i className={"c-" + c} />{l}</span>)}</div></>}
+        ? <div className="read"><Result g={hit.guesses[sel]} />{fmtLong(hit.date)}</div>
+        : <><h2>{sel}’s {year}</h2><div className="key">{[["green", "1–3"], ["yellow", "4–5"], ["gray", "6"], ["dark", "X"]].map(([c, l]) => <span key={c}><i className={"c-" + c} />{l}</span>)}</div></>}
       </div>
       {W > 0 && <div className="cal" ref={box} role="img" aria-label={`${sel}: every day of ${year}, colored by result`} style={{ width: g.wide, height: 22 + 31 * g.row }}
         onPointerDown={ev => { hold.current = ev.pointerId; setHit(find(ev)); }}
@@ -72,7 +71,7 @@ export default function Stats({ app }) {
           <div className="pinned"><Chips items={[EVERY, ...PLAYERS]} value={sel} onChange={app.setSel} label="Player" /></div>
           <h1 className="slab title" style={{ margin: "20px 0 14px" }}>Statistics</h1>
           <PlayerCard name={sel} entries={es} over={st.over} />
-          <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />
+          {sel !== EVERY && <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />}
           {known.length > 0 && <section className="block">
             <h2>Average guesses by day of the week</h2>
             <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small></div><i className={"fill" + (d.avg === low ? " on" : "")} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }} /><span className="v">{d.avg == null ? "–" : d.avg.toFixed(2)}</span></li>)}</ul>
