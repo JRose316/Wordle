@@ -4,6 +4,22 @@
     <meta charset="UTF-8" />
     <meta name="description" content="Whordle - Group Wordle Competition Tracker" />
     <script>
+      // Right after an update, this page can still name files that are already gone, which leaves the screen blank.
+      // Reload to get the new page (at most once a minute), and otherwise offer a button. main.jsx uses this too.
+      window.__whordleStuck = function () {
+        var last = 0;
+        try { last = +sessionStorage.getItem("whordle-reload") || 0; sessionStorage.setItem("whordle-reload", Date.now()); } catch (e) { last = Date.now(); }
+        if (Date.now() - last > 60000) return location.reload();
+        function offer() {
+          document.getElementById("root").innerHTML = '<p style="font:700 18px/1.4 sans-serif;text-align:center;padding:30vh 24px 0;color:' + (document.documentElement.dataset.theme === "dark" ? "#fff" : "#000") + '">Whordle didn’t load.<br><button style="font:inherit;margin-top:16px;padding:12px 20px" onclick="location.reload()">Try again</button></p>';
+        }
+        if (document.getElementById("root")) offer(); else document.addEventListener("DOMContentLoaded", offer);
+      };
+      addEventListener("error", function (e) {
+        if (e.target.tagName === "SCRIPT" && /\/assets\//.test(e.target.src)) window.__whordleStuck();
+      }, true);
+    </script>
+    <script>
       // Which version to show: the admin address gets the redesign now,
       // everyone else gets it on January 1, 2027 (their phone's own clock).
       (function () {
