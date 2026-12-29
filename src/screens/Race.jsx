@@ -112,7 +112,7 @@ export default function Race({ app }) {
       </PeriodTabs>
       {app.note}
       {!last ? <Empty app={app} period={period} /> : (
-        <main className="page" style={{ paddingTop: 12 }}>
+        <main className="page race">
           <DayCard e={last} me={me} labels onOpen={openDay} />
           <div className="lead"><b className={"num" + (typeof head.big === "string" ? " txt" : "")}>{head.big}</b><p>{head.text}</p></div>
           <ol>{rows.map(r => (

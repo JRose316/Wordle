@@ -121,6 +121,16 @@ nav button[aria-current] svg { stroke-width: 2.7; }
 .rowb .nm { font-size: 16px; font-weight: 600; } .rowb.is-me .nm { font-weight: 800; }
 .rowb .pt { font-size: 18px; font-weight: 800; text-align: right; } .rowb .bh { font-size: 14px; color: var(--sub); text-align: right; }
 .fill { display: block; height: 12px; border-radius: 1px; background: var(--bar); min-width: 2px; } .is-me > .fill, .fill.on { background: var(--green); }
+/* Race opens with all seven players in view, above the plus button. --room is what's left for the day card, the headline
+   and the rows, measured with Safari's bars showing (svh), so nothing resizes when they hide. */
+.race { --room: calc(100svh - var(--top) - var(--bottom) - var(--nav) - 109px); --gap: clamp(5px, calc(var(--room) * .023 - 6.3px), 10px); padding-top: clamp(6px, calc(var(--room) * .023 - 5.2px), 12px); }
+.race .day { gap: var(--gap); padding: calc(var(--gap) + 1px) 6px; }
+.race .day .words { --s: min(clamp(24px, calc(var(--room) * .035 + 6.8px), 29px), calc((100vw - 90px) / 10.8)); } .race .day .words small { margin-bottom: 2px; line-height: 1.25; }
+.race .day .res { --s: clamp(28px, calc(var(--room) * .03 + 13.3px), 34px); padding-top: var(--gap); gap: 3px; }
+.race .lead { min-height: clamp(70px, calc(var(--room) * .256 - 55.5px), 118px); padding: 4px 0 2px; } .race .lead p { font-size: clamp(16px, calc(var(--room) * .015 + 9.3px), 19px); line-height: 1.2; }
+.race .lead b { font-size: clamp(66px, calc(var(--room) * .22 - 40px), 104px); } .race .lead b.txt { font-size: clamp(54px, calc(var(--room) * .13 - 8px), 74px); }
+.race .rowb { min-height: clamp(36px, calc(var(--room) * .081 - 2.9px), 46px); }
+@media (min-width: 360px) { .race .names { font-size: 12px; } .race .names span { writing-mode: horizontal-tb; transform: none; letter-spacing: -.045em; } }
 .rank { width: 26px; height: 26px; display: grid; place-items: center; font-size: 15px; font-weight: 700; color: var(--sub); border-radius: 50%; }
 .rank.m1 { background: var(--gold); } .rank.m2 { background: var(--silver); } .rank.m3 { background: var(--bronze); }
 .rank.m1, .rank.m2, .rank.m3 { color: #000; font-size: 14px; font-weight: 800; }
@@ -270,7 +280,7 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
   .form .title { font-size: 27px; } .pickname .seven button { letter-spacing: -.06em; } .counts { gap: 8px; } .counts > div { gap: 5px; } .counts .pickbox { width: 58px; } .counts p { font-size: 15px; }
   input.box[type="date"] { font-size: 15px !important; padding: 0 6px; }
   .fixed { font-size: 14px; padding: 0 6px; letter-spacing: -.02em; }
-  .lead b { font-size: 84px; } .lead p { font-size: 17px; } .rowb { grid-template-columns: 26px 74px minmax(0, 1fr) 38px 32px; gap: 6px; }
+  .rowb { grid-template-columns: 26px 74px minmax(0, 1fr) 38px 32px; gap: 6px; }
   .four b { font-size: 40px; } .facts b { font-size: 18px; } .versus { grid-template-columns: auto minmax(0, 1fr) 34px 92px; gap: 0 7px; } .tabs { padding: 0 12px; } .reset span { padding: 7px 5px; font-size: 12px; }
   .findbar { grid-template-columns: minmax(0, 1fr) 112px; gap: 6px; } .find { padding: 0 8px; gap: 6px; }
   .year { margin-right: 0; } .tabs { gap: 2px; } .tab { min-width: 32px; }
