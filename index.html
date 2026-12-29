@@ -2,17 +2,37 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="description" content="Whordle - Group Wordle Competition Tracker" />
-    <meta name="theme-color" content="#121213" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <script>
+      // Which version to show: the admin address gets the redesign now,
+      // everyone else gets it on January 1, 2027 (their phone's own clock).
+      (function () {
+        var admin = new URLSearchParams(location.search).get("mode") === "manage";
+        var isNew = admin || Date.now() >= new Date(2027, 0, 1).getTime();
+        window.__WHORDLE_NEW__ = isNew;
+        var theme = "auto", contrast = false;
+        try {
+          var s = JSON.parse(localStorage.getItem("whordle-settings") || "{}");
+          theme = s.theme || "auto"; contrast = !!s.contrast;
+        } catch (e) {}
+        var dark = !isNew || theme === "dark" || (theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+        var root = document.documentElement;
+        root.dataset.theme = dark ? "dark" : "light";
+        if (contrast) root.dataset.contrast = "high";
+        root.style.background = dark ? "#121213" : "#ffffff";
+        function meta(n, c) { var m = document.createElement("meta"); m.name = n; m.content = c; document.head.appendChild(m); }
+        meta("viewport", "width=device-width, initial-scale=1.0" + (isNew ? ", viewport-fit=cover" : ""));
+        meta("theme-color", dark ? "#121213" : "#ffffff");
+        meta("apple-mobile-web-app-capable", "yes");
+        meta("apple-mobile-web-app-status-bar-style", isNew ? "default" : "black-translucent");
+      })();
+    </script>
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="manifest" href="/manifest.json" />
     <title>Whordle</title>
     <style>
-      body { margin: 0; padding: 0; background: #121213; }
+      body { margin: 0; padding: 0; }
     </style>
   </head>
   <body>
