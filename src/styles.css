@@ -23,6 +23,8 @@
 * { box-sizing: border-box; min-width: 0; }
 /* overflow-anchor: otherwise the browser scrolls to follow leaderboard rows as they swap places */
 html { overflow-anchor: none; background: var(--bg); -webkit-text-size-adjust: 100%; overflow-y: scroll; }
+/* No scroll bar on phones. Both forms, because older iPhones only know the second */
+@media (pointer: coarse) { * { scrollbar-width: none; } *::-webkit-scrollbar { display: none; } }
 html.locked { overflow: hidden; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.35 var(--sans); -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
