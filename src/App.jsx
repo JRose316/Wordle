@@ -42,7 +42,7 @@ export default function App() {
   const [tab, setTab] = useState("race"), [sel, setSel] = useState(settings.me), [sheet, setSheet] = useState(null);
   const [days, setDays] = useState({ filter: "All", find: "", month: null });
   const [period, setPeriod] = useState(() => ({ year: +todayISO().slice(0, 4), q: quarterOf(todayISO()), all: false }));
-  const [intro, setIntro] = useState(() => isAdmin && wantsIntro()); // a trial: drop isAdmin to turn it on for everyone
+  const [intro, setIntro] = useState(wantsIntro);
   const card = useRef(0), scroll = useRef({}), running = useRef(false), fresh = useRef(0);
 
   const refresh = useCallback(async () => {
