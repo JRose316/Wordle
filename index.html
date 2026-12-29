@@ -20,11 +20,11 @@
       }, true);
     </script>
     <script>
-      // Which version to show: the admin address and the view-only test address (?try=new) get the
-      // redesign now, everyone else gets it on January 1, 2027 (their phone's own clock).
+      // Everyone gets the redesign since December 29, 2026. The old app is still in src/legacy:
+      // to bring it back at the public address, set launched to false (the admin and ?try=new addresses stay new).
       (function () {
-        var ask = new URLSearchParams(location.search);
-        var isNew = ask.get("mode") === "manage" || ask.get("try") === "new" || Date.now() >= new Date(2027, 0, 1).getTime();
+        var launched = true, ask = new URLSearchParams(location.search);
+        var isNew = launched || ask.get("mode") === "manage" || ask.get("try") === "new";
         window.__WHORDLE_NEW__ = isNew;
         var theme = "auto", contrast = false;
         try {

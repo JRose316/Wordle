@@ -18,10 +18,3 @@ const loadOld = () => import('./legacy/LegacyApp.jsx')
 // If the app's files are gone because of an update, index.html reloads the page or offers a button.
 const start = load => load().then(show).catch(() => window.__whordleStuck())
 start(isNew ? loadNew : loadOld)
-
-// Someone who leaves the old version open over New Year gets the new one next time they look at it.
-if (!isNew) {
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && Date.now() >= new Date(2027, 0, 1).getTime()) window.location.reload()
-  })
-}
