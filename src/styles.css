@@ -172,7 +172,10 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 [data-theme="dark"] .c-dark { background: #000; border: 1.5px solid var(--sub); }
 .c-dnp { border: 1.5px solid var(--sub); } .c-none { border: 1px solid var(--line); }
 .read { flex: 1; height: 44px; text-align: left; display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 700; } .read .tile { --s: 30px; }
-.wk { display: grid; gap: 8px; } .fill.worst { background: var(--yellow); }
+.wk { display: grid; gap: 8px; } 
+/* BEST and WORST nearly fill the bar's height, so they read as cut out of it. On a short bar the word shrinks, so the bar's length stays true. */
+.wk .fill { height: 32px; container-type: inline-size; overflow: hidden; } .wk .fill b { font-size: min(32px, 30cqw); font-weight: 900; font-style: normal; line-height: 34px; padding: 0 min(8px, 8cqw); }
+.wk .on { color: var(--on-green); } .wk .worst { background: var(--yellow); color: var(--on-yellow); }
 .wk li { display: grid; grid-template-columns: 104px minmax(0, 1fr) 42px; gap: 10px; align-items: center; min-height: 40px; }
 .wk b { display: block; font-size: 15px; font-weight: 700; line-height: 1.2; } .wk small { font-size: 13px; color: var(--sub); } .wk .v { font-size: 16px; font-weight: 800; text-align: right; }
 table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }

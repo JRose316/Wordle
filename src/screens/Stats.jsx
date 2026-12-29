@@ -79,7 +79,7 @@ export default function Stats({ app }) {
             {sel !== EVERY && <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />}
             {known.length > 0 && <section className="block">
               <h2>{sel}’s average by weekday</h2>
-              <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small>{mark(d) && <span className="vh">{mark(d) === " on" ? "Best day" : "Worst day"}</span>}</div><i className={"fill" + mark(d)} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }} /><span className="v">{d.avg ?? "–"}</span></li>)}</ul>
+              <ul className="wk num">{days.map(d => <li key={d.day}><div><b>{d.day}</b><small>{d.picker} picks</small></div><i className={"fill" + mark(d)} style={{ width: d.avg == null ? 0 : d.avg / high * 100 + "%" }}>{mark(d) && <b>{mark(d) === " on" ? "BEST" : "WORST"}</b>}</i><span className="v">{d.avg ?? "–"}</span></li>)}</ul>
             </section>}
           </div>
           <section className="block">
