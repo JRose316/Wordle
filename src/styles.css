@@ -64,6 +64,8 @@ nav button[aria-current] svg { stroke-width: 2.7; }
 
 .tabs { position: sticky; top: var(--top); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; align-items: center; height: 45px; padding: 0 16px; gap: 6px; }
 .tabs:has(.reset) { gap: 2px; }
+/* Stats: the names stay under the quarters as you scroll */
+.pinned { position: sticky; top: calc(var(--top) + 45px); z-index: 19; margin: 0 -16px; padding: 5px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .tab { height: 45px; flex: none; min-width: 44px; padding: 4px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--sub); border-bottom: 4px solid transparent; text-transform: uppercase; }
 .tab[aria-pressed="true"] { color: var(--ink); font-weight: 800; border-color: var(--ink); }
 .year { position: relative; height: 44px; display: flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 800; margin-right: 6px; flex: none; }
@@ -142,7 +144,7 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; }
 .four b { display: block; font-size: 48px; font-weight: 500; line-height: 1; letter-spacing: -.03em; }
 .four.big b { font-size: 34px; line-height: 48px; }
-.four span { display: block; font-size: 13px; line-height: 1.2; margin-top: 4px; }
+.four span { display: block; font-size: 13px; line-height: 1.2; min-height: 2.4em; margin-top: 4px; }
 .dist { display: grid; gap: 5px; }
 .dist li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 6px; align-items: center; font-size: 15px; font-weight: 700; }
 .dist i { height: 28px; min-width: 26px; background: var(--gray); color: #fff; font-style: normal; font-weight: 800; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; border-radius: 1px; }

@@ -14,7 +14,8 @@ function Year({ entries, year, months, sel, onOpen }) {
   const by = useMemo(() => new Map(entries.filter(e => e.year === year).map(e => [e.date, e])), [entries, year]);
   const g = useMemo(() => {
     const css = getComputedStyle(document.documentElement), inset = s => parseFloat(css.getPropertyValue(s)) || 0;
-    const high = Math.min(window.innerHeight, 940) - inset("--top") - 45 - 60 - 34 - 46 - 26;
+    // The whole year fits between what stays put: quarters 45, names 61, bottom bar 60, plus its own title 46 and month letters 26
+    const high = Math.min(window.innerHeight, 940) - inset("--top") - inset("--bottom") - 45 - 61 - 60 - 46 - 26;
     const row = Math.max(12, Math.min(20, Math.floor(high / 31))), size = row - 2;
     const col = Math.min(row + 7, Math.floor((W - 24 - 18 - size) / 11)), wide = 24 + col * 11 + 18 + size;
     return { row, size, col, wide, x: m => 24 + m * col + Math.floor(m / 3) * 6, y: d => 22 + (d - 1) * row };
@@ -67,8 +68,8 @@ export default function Stats({ app }) {
       <PeriodTabs period={period} setPeriod={setPeriod} years={years} allowAll />
       {app.note}
       {!es.length ? <Empty app={app} period={period} /> : (
-        <main className="page" style={{ paddingTop: 12 }}>
-          <Chips items={[EVERY, ...PLAYERS]} value={sel} onChange={app.setSel} label="Player" />
+        <main className="page">
+          <div className="pinned"><Chips items={[EVERY, ...PLAYERS]} value={sel} onChange={app.setSel} label="Player" /></div>
           <h1 className="slab title" style={{ margin: "20px 0 14px" }}>Statistics</h1>
           <PlayerCard name={sel} entries={es} over={st.over} />
           <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />
