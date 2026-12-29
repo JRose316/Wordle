@@ -42,8 +42,6 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .title { font-size: 44px; }
 .icon { width: 44px; height: 44px; display: grid; place-items: center; }
 .icon svg, nav svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; display: block; }
-.icon[aria-pressed] span { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 3px; color: var(--sub); }
-.icon[aria-pressed="true"] span { background: var(--me); color: var(--ink); }
 .spin svg { animation: spin .9s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 h2 { font-size: 21px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2; }
@@ -67,7 +65,7 @@ nav button[aria-current] svg { stroke-width: 2.7; }
 .tab[aria-pressed="true"] { color: var(--ink); font-weight: 800; border-color: var(--ink); }
 .year { position: relative; height: 44px; display: flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 800; margin-right: 6px; flex: none; }
 .year svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-.year select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
+.year select, .monthpick select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
 .reset { margin-left: auto; flex: none; height: 44px; display: flex; align-items: center; }
 .reset span { background: var(--ink); color: var(--bg); font-size: 13px; font-weight: 700; padding: 7px 10px; border-radius: 3px; white-space: nowrap; }
 
@@ -93,7 +91,6 @@ nav button[aria-current] svg { stroke-width: 2.7; }
 @media (max-width: 389px) {
   .names { align-items: start; font-size: 13px; letter-spacing: 0; }
   .names span { writing-mode: vertical-rl; transform: rotate(180deg); line-height: 1.1; }
-  .names.head { align-items: end; } .names.head span { text-align: left; }
 }
 
 .day { display: grid; gap: 10px; width: 100%; text-align: left; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 12px 6px; }
@@ -186,11 +183,8 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; font-varian
 .find input { width: 100%; border: 0; outline: 0; background: none; font-size: 16px; height: 44px; } .find input::placeholder { color: var(--sub); opacity: 1; }
 .find input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .mhead { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 0 10px; } .mhead span { font-size: 14px; color: var(--sub); }
+.monthpick { position: relative; display: flex; align-items: center; gap: 3px; min-height: 44px; margin: -10px 0; } .monthpick svg { width: 22px; height: 22px; margin-top: 2px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .monthpick:focus-within { outline: 3px solid var(--ink); outline-offset: 2px; } .monthpick:has(select:not(:focus-visible)) { outline: 0; }
 .cards { display: grid; gap: 10px; }
-.pin { position: sticky; top: calc(var(--top) + 65px); z-index: 15; background: var(--bg); margin: 0 -6px; padding: 8px 0 7px; border-bottom: 2px solid var(--ink); }
-.gday { width: calc(100% + 12px); margin: 0 -6px; padding: 9px 0; border-bottom: 1px solid var(--line); display: grid; gap: 7px; }
-.gday header { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; font-size: 15px; font-weight: 800; } .gday header .pair { display: flex; gap: clamp(6px, 3vw, 14px); --s: clamp(16.5px, 5.4vw, 21px); --g: 2px; }
-.gday .seven { --s: 28px; }
 
 /* ── Bottom sheets ── */
 dialog { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 480px; max-height: calc(100dvh - var(--top) - 24px); background: var(--bg); color: var(--ink); border-radius: 10px 10px 0 0; overflow: hidden; }

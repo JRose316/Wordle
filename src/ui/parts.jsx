@@ -11,8 +11,7 @@ const PATHS = {
   refresh: <path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" />,
   settings: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
   find: <><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></>,
-  cards: <><rect x="4" y="4" width="16" height="7" rx="1" /><rect x="4" y="14" width="16" height="6" rx="1" /></>,
-  grid: <path d="M4 6h16M4 12h16M4 18h16" />, down: <path d="M7 10l5 5 5-5" />
+  down: <path d="M7 10l5 5 5-5" />
 };
 export const Icon = ({ name }) => <svg viewBox="0 0 24 24" aria-hidden="true">{PATHS[name]}</svg>;
 
@@ -26,7 +25,7 @@ export function Word({ word, answer, flip = 0 }) {
   const colors = answer === true ? [...word].map(() => "green") : letterColors(word, answer);
   return <span className="word" role="img" aria-label={word}>{[...word].map((c, i) => <Tile key={i} color={colors[i]} i={i + flip}>{c}</Tile>)}</span>;
 }
-export const Names = ({ me, head }) => <div className={"seven names" + (head ? " head" : "")}>{PLAYERS.map(p => <span key={p} className={p === me ? "is-me" : ""}>{p}</span>)}</div>;
+export const Names = ({ me }) => <div className="seven names">{PLAYERS.map(p => <span key={p} className={p === me ? "is-me" : ""}>{p}</span>)}</div>;
 export const Results = ({ e }) => <div className="seven">{PLAYERS.map(p => <Result key={p} g={e.guesses[p]} />)}</div>;
 export const Rank = ({ n, plain }) => <span className={"rank num" + (n <= 3 && !plain ? " m" + n : "")}>{n}</span>;
 export const Arrow = ({ d }) => d === 0 ? null : <svg className="arrow" viewBox="0 0 11 9" aria-hidden="true"><path d={d > 0 ? "M0 9h11L5.500 0z" : "M0 0h11L5.500 9z"} fill={d > 0 ? "var(--up)" : "var(--down)"} /></svg>;

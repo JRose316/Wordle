@@ -39,7 +39,7 @@ export default function App() {
   const [busy, setBusy] = useState(true), [failed, setFailed] = useState(false), [settled, setSettled] = useState(false);
   const [settings, change] = useSettings();
   const [tab, setTab] = useState("race"), [sel, setSel] = useState(settings.me), [sheet, setSheet] = useState(null);
-  const [days, setDays] = useState({ filter: "All", find: "", grid: false });
+  const [days, setDays] = useState({ filter: "All", find: "", month: null });
   const [period, setPeriod] = useState(() => ({ year: +todayISO().slice(0, 4), q: quarterOf(todayISO()), all: false }));
   const card = useRef(0), scroll = useRef({}), running = useRef(false), fresh = useRef(0);
 
