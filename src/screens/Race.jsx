@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PLAYERS } from "../lib/config.js";
 import { board, leaders, race, status, usesTiebreakers, points, list } from "../lib/score.js";
-import { fmtLong, monthShort, daysBetween, iso, quarterInfo } from "../lib/dates.js";
+import { fmtLong, monthShort, daysBetween, iso, quarterInfo, quarterOf, todayISO } from "../lib/dates.js";
 import { Icon, DayCard, PeriodTabs, Rank, Chips, Arrow, useWidth } from "../ui/parts.jsx";
 import { Empty } from "../ui/empty.jsx";
 
@@ -45,26 +45,33 @@ function Chart({ data, full, info, sel, onPick }) {
   );
 }
 
+// The highlighted player at the same day number in every quarter, newest first. The quarter on screen is the green one.
 function SamePoint({ entries, year, q, cut, sel }) {
-  const mine = entries.filter(e => e.year === year && e.quarter === q && (!cut || e.date <= cut) && e.guesses[sel] != null);
-  if (!mine.length) return null;
-  const day = mine[mine.length - 1].dayNum, now = mine.reduce((t, e) => t + points(e.guesses[sel]), 0);
-  const start = quarterInfo(year, q).start, past = new Map();
+  const today = todayISO(), nowKey = today.slice(0, 4) + quarterOf(today), key = year + q, all = new Map();
   entries.forEach(e => {
-    if (e.date >= start || e.guesses[sel] == null) return;
+    if (e.guesses[sel] == null) return;
     const k = e.year + e.quarter;
-    if (!past.has(k)) past.set(k, { label: e.quarter + (e.year === year ? "" : " " + e.year), v: 0 });
-    if (e.dayNum <= day) past.get(k).v += points(e.guesses[sel]);
+    if (!all.has(k)) all.set(k, { k, label: e.quarter + (e.year === year ? "" : " " + e.year), length: quarterInfo(e.year, e.quarter).length, days: [] });
+    all.get(k).days.push(e);
   });
-  if (!past.size) return null;
-  const rows = [...past.values()].reverse(), max = Math.max(1, now, ...rows.map(r => r.v));
+  const mine = all.get(key), upTo = mine?.days.filter(e => !cut || e.date <= cut);
+  if (!upTo?.length || all.size < 2) return null;
+  const day = upTo[upTo.length - 1].dayNum;
+  const rows = [...all.values()].reverse().map(r => {
+    const last = r.days[r.days.length - 1].dayNum;
+    return { ...r, v: r.days.reduce((t, e) => t + (e.dayNum <= day ? points(e.guesses[sel]) : 0), 0), last, short: r.k === nowKey && last < Math.min(day, r.length) };
+  });
+  const here = rows.find(r => r.k === key), now = here.v, max = Math.max(1, ...rows.map(r => r.v));
+  const fair = rows.filter(r => !r.short), place = fair.filter(r => r.v > now).length + 1, level = fair.filter(r => r.v === now).length > 1;
+  const rank = place === 1 ? "best" : place === fair.length ? "lowest" : ["2nd", "3rd"][place - 2] ? ["2nd", "3rd"][place - 2] + " best" : place + "th best";
   return (
     <section className="block">
       <h2>{sel} on day {day} of every quarter</h2>
+      <p className="sub" style={{ fontSize: 15, margin: "-4px 0 6px" }}>{plural(now, "point")} in {here.label}{fair.length > 1 ? `, ${level ? "tied for " : ""}${rank} of ${fair.length} quarters` : ""}</p>
       <ul className="versus num">
-        <li><b>{q}</b><span className="t"><i className="fill on" style={{ width: Math.max(0, now) / max * 100 + "%" }} /></span><b>{now}</b><span className="d" /></li>
-        {rows.map(r => { const d = now - r.v; return (
-          <li key={r.label}><b>{r.label}</b><span className="t"><i className="fill" style={{ width: Math.max(0, r.v) / max * 100 + "%" }} /></span><b>{r.v}</b><span className="d"><Arrow d={d} />{d === 0 ? "Even" : Math.abs(d) + (d > 0 ? " ahead" : " behind")}</span></li>); })}
+        {rows.map(r => { const on = r === here, d = now - r.v; return (
+          <li key={r.k}><b>{r.label}</b><span className="t"><i className={"fill" + (on ? " on" : "")} style={{ width: Math.max(0, r.v) / max * 100 + "%" }} /></span><b>{r.v}</b>
+            <span className="d">{on ? <b>{r.k === nowKey ? "This quarter" : "Selected"}</b> : r.short ? `Day ${r.last} so far` : <><Arrow d={d} />{d === 0 ? "Even" : Math.abs(d) + (d > 0 ? " ahead" : " behind")}</>}</span></li>); })}
       </ul>
     </section>
   );
