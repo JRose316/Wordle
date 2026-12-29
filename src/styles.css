@@ -241,7 +241,9 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
 .form .title { font-size: 32px; white-space: nowrap; } .form label, .lab { display: block; font-size: 14px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
 .box { display: block; width: 100%; height: var(--h); border: 2px solid var(--open); border-radius: 3px; background: var(--bg); padding: 0 12px; font-size: 18px; font-weight: 700; -webkit-appearance: none; appearance: none; }
 .box:focus { outline: 0; border-color: var(--ink); } .box::placeholder { color: var(--open); }
-.box.caps { text-transform: uppercase; letter-spacing: .16em; } input.box[type="date"] { min-width: 0; text-align: left; font-size: 16px; } input.box::-webkit-date-and-time-value { text-align: left; }
+.box.caps { text-transform: uppercase; letter-spacing: .16em; } input.box[type="date"] { min-width: 0; text-align: left; font-size: 16px; } input.box::-webkit-date-and-time-value { text-align: left; margin: 0; line-height: calc(var(--h) - 4px); }
+/* iPhone Safari only centers the date when the input is a flex box; as a block it sits at the top */
+@supports (-webkit-touch-callout: none) { input.box[type="date"] { display: flex; align-items: center; } }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .two > div { min-width: 0; }
 .fixed { border-color: transparent; background: var(--card); display: flex; align-items: center; gap: 6px; font-size: 15px; padding: 0 10px; white-space: nowrap; }
 .counts { display: flex; gap: 14px; align-items: center; } .counts > div { display: flex; align-items: center; gap: 8px; } .form .counts label { margin: 0; } .counts .pickbox { width: 68px; } .counts p { margin-left: auto; font-size: 17px; font-weight: 700; white-space: nowrap; }
