@@ -1,5 +1,5 @@
 import { PLAYERS, RATING_MAP, RESULTS } from "../lib/config.js";
-import { board, streaks, points, label } from "../lib/score.js";
+import { board, streaks, points, label, isGenius } from "../lib/score.js";
 import { fmtShort, fmtLong, todayISO } from "../lib/dates.js";
 import { Sheet, Word, Result } from "./parts.jsx";
 
@@ -15,14 +15,20 @@ export function PlayerCard({ name, entries, over }) {
     return t;
   }, { points: 0, games: 0, total: 0, genius: 0, lastGenius: null, dist: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, "-": 0, DNP: 0 } }) : rows.find(x => x.name === name);
   const played = r.games - r.dist.DNP, solved = played - r.dist["-"];
-  const st = streaks(entries, all ? null : name);
+  const st = streaks(entries, name);
+  const group = f => entries.map(e => PLAYERS.filter(p => f(e.guesses[p])).length); // how many of the seven, for each day
   const last = all ? null : [...entries].reverse().find(e => e.guesses[name] != null)?.guesses[name];
   const max = Math.max(1, ...RESULTS.map(k => r.dist[k]));
   const four = [
     [all ? entries.filter(e => e.done).length : played, all ? "Days played" : "Played"],
     [played ? Math.round(solved / played * 100) : 0, "Win %"],
-    [st.current, all ? "Days in a row all 7 solved" : over ? "Streak at the end" : "Current streak"],
-    [st.best.days, all ? "Most in a row all 7 solved" : "Max streak"]
+    ...(all ? [
+      [group(g => typeof g === "number").filter(n => n === PLAYERS.length).length, "Days\nall 7 solved"],
+      [Math.max(0, ...group(isGenius)), "Most Geniuses\nin a day"]
+    ] : [
+      [st.current, over ? "Streak at the end" : "Current streak"],
+      [st.best.days, "Max streak"]
+    ])
   ];
   const facts = [["Average", r.games ? (r.total / r.games).toFixed(2) : "–"], ["Points", r.points.toLocaleString("en-US")], ["Genius", r.genius], ["Last Genius", !r.lastGenius ? "None yet" : r.lastGenius === todayISO() ? "Today" : fmtShort(r.lastGenius)]];
   return (

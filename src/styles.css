@@ -154,10 +154,10 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .four { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; text-align: center; }
 .four b { display: block; font-size: 48px; font-weight: 500; line-height: 1; letter-spacing: -.03em; }
 .four.big b { font-size: 34px; line-height: 48px; }
-.four span { display: block; font-size: 13px; line-height: 1.2; min-height: 2.4em; margin-top: 4px; }
+.four span { display: block; font-size: 13px; line-height: 1.2; min-height: 2.4em; margin: 4px -8px 0; white-space: pre-line; }
 .dist { display: grid; gap: 5px; }
 .dist li { display: grid; grid-template-columns: 38px minmax(0, 1fr); gap: 6px; align-items: center; font-size: 15px; font-weight: 700; }
-.dist i { height: 28px; min-width: 26px; background: var(--gray); color: #fff; font-style: normal; font-weight: 800; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; border-radius: 1px; }
+.dist i { height: 28px; min-width: 26px; background: var(--gray); color: #fff; font-style: normal; font-weight: 800; display: flex; align-items: center; justify-content: flex-end; padding: 0 8px; border-radius: 1px; min-width: fit-content; }
 .dist i.on { background: var(--green); color: var(--on-green); }
 .facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 6px 10px; border-top: 1px solid var(--line); margin-top: 18px; padding-top: 12px; }
 .facts span { font-size: 13px; color: var(--sub); display: block; } .facts b { font-size: 21px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; }

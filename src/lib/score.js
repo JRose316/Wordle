@@ -42,7 +42,7 @@ export const leaders = rows => rows.filter(r => r.rank === 1);
 export function streaks(entries, name) {
   let cur = 0, start = null; const best = { days: 0, start: null, end: null };
   entries.forEach(e => {
-    const g = name ? e.guesses[name] : e.done ? (PLAYERS.every(p => typeof e.guesses[p] === "number") ? 1 : "-") : null;
+    const g = e.guesses[name];
     if (g == null) return;
     if (typeof g !== "number") { cur = 0; return; }
     if (!cur) start = e.date;
