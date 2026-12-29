@@ -217,6 +217,12 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
 .check { display: flex; align-items: center; justify-content: space-between; min-height: 48px; font-weight: 700; } .check input { width: 26px; height: 26px; accent-color: var(--ink); }
 .rules td, .rules th { border-top: 1px solid var(--line); height: 44px; text-align: left; font-weight: 600; --s: 30px; } .rules td:first-child { width: 48px; } .rules td:last-child { width: 60px; text-align: right; font-weight: 800; }
 
+/* ── Opening animation (ui/intro.jsx) ── */
+.introcard { position: fixed; inset: 0; z-index: 100; max-width: 480px; margin: 0 auto; padding-top: var(--top); touch-action: none; user-select: none; -webkit-user-select: none; }
+.introcard .sky { position: absolute; inset: 0 -100vw; background: var(--bg); } .introcard .mast { visibility: hidden; position: relative; } .intro .app .mast:not(.introcard .mast) h1 { visibility: hidden; }
+.introcard .it, .introcard .il { position: absolute; visibility: hidden; will-change: transform, opacity; } .introcard.set .it, .introcard.set .il { visibility: visible; }
+.introcard .it { border: 2px solid; border-radius: 4px; } .introcard .il { font-size: 42px; text-align: center; white-space: pre; }
+
 /* ── Review ── */
 /* --float: the even gap between a card and the lines above and below it */
 .app { --float: 18px; }

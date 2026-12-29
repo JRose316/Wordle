@@ -6,6 +6,7 @@ import { loadCopy, fetchSheet, rememberSave, mergeSave } from "./lib/data.js";
 import { todayISO, quarterOf, ago } from "./lib/dates.js";
 import { Icon } from "./ui/parts.jsx";
 import { DaySheet, PlayerSheet } from "./ui/player.jsx";
+import { Intro, wantsIntro } from "./ui/intro.jsx";
 import Race from "./screens/Race.jsx";
 import Stats from "./screens/Stats.jsx";
 import Days from "./screens/Days.jsx";
@@ -41,6 +42,7 @@ export default function App() {
   const [tab, setTab] = useState("race"), [sel, setSel] = useState(settings.me), [sheet, setSheet] = useState(null);
   const [days, setDays] = useState({ filter: "All", find: "", month: null });
   const [period, setPeriod] = useState(() => ({ year: +todayISO().slice(0, 4), q: quarterOf(todayISO()), all: false }));
+  const [intro, setIntro] = useState(() => isAdmin && wantsIntro()); // a trial: drop isAdmin to turn it on for everyone
   const card = useRef(0), scroll = useRef({}), running = useRef(false), fresh = useRef(0);
 
   const refresh = useCallback(async () => {
@@ -78,6 +80,7 @@ export default function App() {
   return (
     <div className={"app" + (isAdmin ? " admin" : "") + (tab === "enter" ? " entering" : "")}>
       <div className="lid" />
+      {intro && <Intro ready={!!data} onDone={() => setIntro(false)} />}
       {tab === "enter"
         ? settled ? <>{app.note}<EnterScores entries={entries} onSave={onSave} /></> : <div className="msg"><h2>Loading scores…</h2></div>
         : data ? <Screen app={app} />
