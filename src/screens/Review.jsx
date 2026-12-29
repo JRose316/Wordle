@@ -95,14 +95,14 @@ function Words({ es, me }) {
 
 function Rivals({ rows, es }) {
   const r = rivalry(rows, es), sum = Math.max(1, r.aWins + r.bWins), a = r.a.name, b = r.b.name;
-  const lastDays = es.filter(e => e.guesses[a] != null && e.guesses[b] != null).slice(-6), big = r.gap ? s_(r.gap, "point") : "Even";
+  const lastDays = es.filter(e => e.guesses[a] != null && e.guesses[b] != null).slice(-6), n = lastDays.length, big = r.gap ? s_(r.gap, "point") : "Even";
   return (
-    <article className="k-gray"><h2>Closest rivalry</h2><div className="huge num" style={fit([big], .57, 15)}>{big}</div><p className="say">{r.gap ? `is all that separates ${a} and ${b}` : `${a} and ${b} have the same score`}</p>
-      <div className="grow num"><div><p style={{ fontSize: 17, fontWeight: 700, marginBottom: 14 }}>Days each beat the other</p><div className="duel"><div><b>{r.aWins}</b>{a}</div><div><b>{r.bWins}</b>{b}</div></div>
+    <article className="k-gray rival"><h2>Closest rivalry</h2><div className="huge num" style={fit([big], .57, 15)}>{big}</div><p className="say">{r.gap ? `is all that separates ${a} and ${b}` : `${a} and ${b} have the same score`}</p>
+      <div className="grow num"><div className="beat"><p style={{ fontSize: 17, fontWeight: 700, marginBottom: 14 }}>Days each beat the other</p><div className="duel"><div><b>{r.aWins}</b>{a}</div><div><b>{r.bWins}</b>{b}</div></div>
         <div className="duo" style={{ marginTop: 16 }} aria-hidden="true"><i style={{ width: r.aWins / sum * 100 + "%", background: "#fff" }} /><i style={{ flex: 1, background: "#ffffff66" }} /></div><p style={{ fontSize: 15, fontWeight: 600, marginTop: 8 }}>Same result on {s_(r.even, "day")}</p></div>
-        <div style={{ display: "grid", gridTemplateColumns: `78px repeat(${lastDays.length}, 1fr)`, gap: "6px 0", alignItems: "center", justifyItems: "center", fontSize: 15, fontWeight: 700, "--s": "clamp(26px, 8.4cqw, 32px)" }}>
-          {[a, b].map(n => [<span key={n} style={{ justifySelf: "start" }}>{n}</span>, ...lastDays.map(e => <Result key={n + e.date} g={e.guesses[n]} />)])}
-          <span style={{ justifySelf: "start", fontSize: 13 }}>Last {lastDays.length} days</span>{lastDays.map(e => <span key={e.date} style={{ fontSize: 13 }}>{e.dom}</span>)}</div></div>
+        {n > 0 && <div><p style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>Their last {n === 1 ? "day" : n + " days"}</p><div style={{ display: "grid", gridTemplateColumns: `72px repeat(${n}, 1fr)`, gap: "6px 0", alignItems: "center", justifyItems: "center", fontSize: 15, fontWeight: 700, "--s": "clamp(26px, 8.4cqw, 32px)" }}>
+          {[a, b].map(p => [<span key={p} style={{ justifySelf: "start" }}>{p}</span>, ...lastDays.map(e => <Result key={p + e.date} g={e.guesses[p]} />)])}
+          <span />{lastDays.map(e => <span key={e.date} className="when">{+e.date.slice(5, 7)}/{+e.date.slice(8)}</span>)}</div></div>}</div>
     </article>);
 }
 
