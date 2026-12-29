@@ -76,7 +76,7 @@ export default function App() {
   const Screen = { race: Race, stats: Stats, days: Days, review: Review }[tab];
   const day = sheet?.day && entries.find(e => e.date === sheet.day);
   return (
-    <div className={"app" + (isAdmin ? " admin" : "")}>
+    <div className={"app" + (isAdmin ? " admin" : "") + (tab === "enter" ? " entering" : "")}>
       <div className="lid" />
       {tab === "enter"
         ? settled ? <>{app.note}<EnterScores entries={entries} onSave={onSave} /></> : <div className="msg"><h2>Loading scores…</h2></div>

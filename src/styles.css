@@ -3,7 +3,7 @@
   --bg: #ffffff; --card: #f6f7f8; --line: #d3d6da; --ink: #000000; --sub: #5a5e60;
   --green: #6aaa64; --yellow: #c9b458; --gray: #787c7e; --dark: #3a3a3c;
   --on-green: #fff; --on-yellow: #fff;
-  --open: #b4b8bc; --bar: #b4b8bc; --me: #eceeef; --down: #c62f2f; --up: #6aaa64;
+  --open: #b4b8bc; --bar: #b4b8bc; --me: #eceeef; --key: #d3d6da; --down: #c62f2f; --up: #6aaa64;
   --deep-green: #4c8247; --deep-yellow: #c9b458; --night: #121213; --shade: #0000008a;
   --gold: #d9b13b; --silver: #b3b7bb; --bronze: #c98d57;
   --sans: "Libre Franklin Variable", "Helvetica Neue", Arial, sans-serif;
@@ -13,7 +13,7 @@
 }
 :root[data-theme="dark"] {
   --bg: #121213; --card: #1a1a1b; --line: #3a3a3c; --ink: #ffffff; --sub: #a6a8ab;
-  --green: #538d4e; --yellow: #b59f3b; --open: #5c5f62; --bar: #5c5f62; --me: #262627;
+  --green: #538d4e; --yellow: #b59f3b; --open: #5c5f62; --bar: #5c5f62; --me: #262627; --key: #565758;
   --down: #e5534b; --up: #538d4e; --deep-yellow: #b59f3b; --night: #2a2a2c; color-scheme: dark;
 }
 :root[data-contrast="high"] {
@@ -235,23 +235,37 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
 @container (max-width: 262px) { .stand.tall li, .stand li { gap: 7px; } .stand.tall li { font-size: 17px; } .stand small { font-size: 13px; min-width: 0; } .stand li { font-size: 15px; } }
 
 /* ── Enter Scores ── */
-.form { display: grid; gap: 18px; padding-top: 16px; } .form label, .lab { display: block; font-size: 15px; font-weight: 700; margin-bottom: 6px; }
-.box { display: block; width: 100%; height: 50px; border: 2px solid var(--open); border-radius: 3px; background: var(--bg); padding: 0 12px; font-size: 18px; font-weight: 700; -webkit-appearance: none; appearance: none; }
+/* Fills exactly one screen: the boxes grow and shrink with the phone's height */
+.entering { padding-bottom: calc(var(--nav) + var(--bottom)); }
+.form { --tall: calc(100dvh - var(--top) - var(--bottom) - var(--nav)); --h: clamp(44px, calc((var(--tall) - 286px) / 6.4), 60px); --s: clamp(36px, calc((var(--tall) - 260px) / 7), 46px); min-height: var(--tall); display: flex; flex-direction: column; justify-content: space-between; gap: 5px; padding-top: 8px; padding-bottom: 21px; }
+.form .title { font-size: 32px; white-space: nowrap; } .form label, .lab { display: block; font-size: 14px; font-weight: 700; line-height: 1.2; margin-bottom: 4px; }
+.box { display: block; width: 100%; height: var(--h); border: 2px solid var(--open); border-radius: 3px; background: var(--bg); padding: 0 12px; font-size: 18px; font-weight: 700; -webkit-appearance: none; appearance: none; }
 .box:focus { outline: 0; border-color: var(--ink); } .box::placeholder { color: var(--open); }
-.box.caps { text-transform: uppercase; letter-spacing: .16em; } input.box[type="date"] { min-width: 0; text-align: left; } input.box::-webkit-date-and-time-value { text-align: left; }
+.box.caps { text-transform: uppercase; letter-spacing: .16em; } input.box[type="date"] { min-width: 0; text-align: left; font-size: 16px; } input.box::-webkit-date-and-time-value { text-align: left; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .two > div { min-width: 0; }
 .fixed { border-color: transparent; background: var(--card); display: flex; align-items: center; gap: 6px; font-size: 15px; padding: 0 10px; white-space: nowrap; }
-.counts { display: flex; gap: 12px; align-items: flex-end; } .counts > div { width: 88px; } .counts p { height: 50px; display: flex; align-items: center; font-size: 17px; font-weight: 700; }
+.counts { display: flex; gap: 14px; align-items: center; } .counts > div { display: flex; align-items: center; gap: 8px; } .form .counts label { margin: 0; } .counts .pickbox { width: 68px; } .counts p { margin-left: auto; font-size: 17px; font-weight: 700; white-space: nowrap; }
 .pickbox { position: relative; } .pickbox svg { position: absolute; right: 9px; top: 50%; width: 18px; height: 18px; margin-top: -9px; pointer-events: none; fill: none; stroke: var(--sub); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .pickbox .box { padding-right: 28px; }
-.enter li { display: grid; grid-template-columns: 1fr 138px 34px; gap: 12px; align-items: center; min-height: 60px; border-top: 1px solid var(--line); font-size: 17px; font-weight: 700; } .enter b { text-align: right; font-weight: 800; }
-.save { width: 100%; min-height: 56px; border-radius: 3px; background: var(--ink); color: var(--bg); font-size: 18px; font-weight: 800; } .save:disabled { opacity: .6; cursor: wait; }
-.said { text-align: center; font-size: 16px; font-weight: 700; min-height: 22px; } .said.bad { border: 2px solid var(--down); border-radius: 3px; padding: 10px; }
+.form p.lab { display: flex; justify-content: space-between; align-items: baseline; font-size: 16px; margin: 0; } .form p.lab .sub { font-size: 14px; font-weight: 600; }
+.pickname { border-top: 1px solid var(--line); padding-top: 8px; } .pickname .seven { margin: 4px -6px 0; }
+.pickname .seven button { width: 100%; display: grid; justify-items: center; gap: 3px; padding: 4px 0 3px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: -.03em; color: var(--sub); }
+.pickname .tile.dnp { border-color: var(--ink); } .pickname .tile.none { border: 2px solid var(--open); } .pickname [aria-pressed="true"] .tile { outline: 3px solid var(--ink); outline-offset: 2px; } .pickname .seven [aria-pressed="true"] { color: var(--ink); font-weight: 800; }
+.form .keys p.lab button { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; padding: 12px; margin: -12px; }
+.keys > div { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 7px; }
+.keys > div button { height: var(--h); border-radius: 4px; background: var(--key); font-size: 20px; font-weight: 800; } .keys > div button:disabled { opacity: .45; cursor: default; }
+.keys .on.green { background: var(--green); color: var(--on-green); } .keys .on.yellow { background: var(--yellow); color: var(--on-yellow); } .keys .on.gray { background: var(--gray); color: #fff; } .keys .on.dark { background: #000; color: #fff; border: 1px solid var(--open); } .keys .on.dnp { background: var(--bg); border: 2px solid var(--ink); }
+.save { width: 100%; height: var(--h); border-radius: 3px; background: var(--ink); color: var(--bg); font-size: 18px; font-weight: 800; } .save:disabled { opacity: .6; cursor: wait; }
+.said { display: grid; place-items: center; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.2; min-height: 23px; padding-top: 6px; } .said.bad { border: 2px solid var(--down); border-radius: 3px; padding: 4px 8px; margin-top: 6px; }
 
 @media (max-width: 374px) {
+  .form .title { font-size: 27px; } .pickname .seven button { letter-spacing: -.06em; } .counts { gap: 8px; } .counts > div { gap: 5px; } .counts .pickbox { width: 58px; } .counts p { font-size: 15px; }
   input.box[type="date"] { font-size: 15px !important; padding: 0 6px; }
   .fixed { font-size: 14px; padding: 0 6px; letter-spacing: -.02em; }
   .lead b { font-size: 84px; } .lead p { font-size: 17px; } .rowb { grid-template-columns: 26px 74px minmax(0, 1fr) 38px 32px; gap: 6px; }
   .four b { font-size: 40px; } .facts b { font-size: 18px; } .versus { grid-template-columns: auto minmax(0, 1fr) 34px 92px; gap: 0 7px; } .tabs { padding: 0 12px; } .reset span { padding: 7px 5px; font-size: 12px; }
   .year { margin-right: 0; } .tabs:not(.scroll) { gap: 2px; } .tabs:not(.scroll) .tab { min-width: 32px; }
 }
+@media (max-height: 720px) { .form:has(.bad) .title { display: none; } } /* makes room for the error on short screens */
+@media (max-height: 600px) { .form { --h: 40px; --s: 31px; gap: 3px; padding-top: 3px; padding-bottom: 18px; } .form .title { font-size: 24px; } .form label, .lab { margin-bottom: 2px; } .form p.lab { font-size: 15px; } .pickname { padding-top: 4px; } .pickname .seven { margin-top: 1px; } .keys > div { gap: 5px; margin-top: 4px; } .said { min-height: 19px; padding-top: 3px; } .said.bad { margin-top: 4px; padding: 1px 6px; font-size: 13px; } }
+@media (max-width: 340px) { .pickname .seven button { font-size: 11px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after, dialog[open] { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
