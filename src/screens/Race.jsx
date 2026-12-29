@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { PLAYERS } from "../lib/config.js";
 import { board, leaders, race, status, usesTiebreakers, points, list } from "../lib/score.js";
 import { fmtLong, monthShort, daysBetween, iso, quarterInfo, quarterOf, todayISO } from "../lib/dates.js";
-import { Icon, DayCard, PeriodTabs, Rank, Chips, Arrow, useWidth } from "../ui/parts.jsx";
+import { DayCard, Header, Rank, Chips, Arrow, useWidth } from "../ui/parts.jsx";
 import { Empty } from "../ui/empty.jsx";
 
 const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
@@ -78,7 +78,7 @@ function SamePoint({ entries, year, q, cut, sel }) {
 }
 
 export default function Race({ app }) {
-  const { entries, period, setPeriod, years, me, openDay, openPlayer, go, refresh, busy } = app;
+  const { entries, period, me, openDay, openPlayer, go } = app;
   const { year, q } = period, key = year + q;
   const [slid, setSlid] = useState(null);
   useEffect(() => setSlid(null), [key]);
@@ -102,14 +102,9 @@ export default function Race({ app }) {
   const head = last && headline(rows, { over: st.over && !moved, left: st.length - last.dayNum + (last.done ? 0 : 1), name: q });
   return (
     <>
-      <header className="mast">
-        <button className="icon" aria-label="Settings" onClick={app.openSettings}><Icon name="settings" /></button>
-        <h1 className="slab">WHORDLE</h1>
-        <button className={"icon" + (busy ? " spin" : "")} aria-label="Refresh scores" onClick={refresh} disabled={busy}><Icon name="refresh" /></button>
-      </header>
-      <PeriodTabs period={period} setPeriod={setPeriod} years={years}>
+      <Header app={app}>
         {moved && <button className="reset" onClick={() => setSlid(null)}><span>{st.over ? "Final day" : "Back to today"}</span></button>}
-      </PeriodTabs>
+      </Header>
       {app.note}
       {!last ? <Empty app={app} period={period} /> : (
         <main className="page race">

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from "react";
 import { PLAYERS } from "../lib/config.js";
 import { status, blocks, firstWords, bestWords, easiest, hardest, weekdays } from "../lib/score.js";
 import { iso, fmtShort, fmtLong, monthName, pad2 } from "../lib/dates.js";
-import { Chips, PeriodTabs, Rank, Word, Result, Tile, tone, useWidth } from "../ui/parts.jsx";
+import { Chips, Header, Rank, Word, Result, Tile, tone, useWidth } from "../ui/parts.jsx";
 import { PlayerCard } from "../ui/player.jsx";
 import { Empty } from "../ui/empty.jsx";
 
@@ -57,7 +57,7 @@ const Words = ({ title, rows, right, onOpen }) => !rows.length ? null : (
 );
 
 export default function Stats({ app }) {
-  const { period, setPeriod, years, me, openDay } = app, { year, q, all } = period;
+  const { period, me, openDay } = app, { year, q, all } = period;
   const es = app.entries.filter(e => e.year === year && (all || e.quarter === q));
   const st = status(year, all ? "Q4" : q, es), sel = app.sel || me || EVERY;
   // Best and worst go by the two decimals on screen, so days that look tied are called out together.
@@ -67,14 +67,13 @@ export default function Stats({ app }) {
   const table = blocks(es, all), picks = firstWords(es);
   return (
     <>
-      <PeriodTabs period={period} setPeriod={setPeriod} years={years} allowAll />
+      <Header app={app} allowAll />
       {app.note}
       {!es.length ? <Empty app={app} period={period} /> : (
         <main className="page">
           {/* The names stay pinned only while this wrapper is on screen. Everything after it is about the whole group. */}
           <div>
             <div className="pinned"><Chips items={[EVERY, ...PLAYERS]} value={sel} onChange={app.setSel} label="Player" /></div>
-            <h1 className="slab title" style={{ margin: "20px 0 14px" }}>Statistics</h1>
             <PlayerCard name={sel} entries={es} over={st.over} />
             {sel !== EVERY && <Year entries={app.entries} year={year} months={all ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : st.months} sel={sel} onOpen={openDay} />}
             {known.length > 0 && <section className="block">

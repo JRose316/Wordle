@@ -8,7 +8,7 @@
   --gold: #d9b13b; --silver: #b3b7bb; --bronze: #c98d57;
   --sans: "Libre Franklin Variable", "Helvetica Neue", Arial, sans-serif;
   --slab: "Rokkitt Variable", Rockwell, Georgia, serif;
-  --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px);
+  --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px); --mast: 50px;
   --nav: 60px; color-scheme: light;
 }
 :root[data-theme="dark"] {
@@ -40,7 +40,7 @@ button { background: none; border: 0; padding: 0; cursor: pointer; touch-action:
 .lid { position: fixed; inset: 0 0 auto; height: var(--top); background: var(--bg); z-index: 30; }
 .page { padding: 0 16px; }
 .slab { font-family: var(--slab); font-weight: 800; letter-spacing: -.015em; word-spacing: -.12em; line-height: .95; }
-.mast { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 6px 6px 0; }
+.mast { height: var(--mast); display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 6px 6px 0; }
 .mast h1 { font-size: 42px; text-align: center; padding-top: 4px; }
 .title { font-size: 44px; }
 .icon { width: 44px; height: 44px; display: grid; place-items: center; }
@@ -65,7 +65,7 @@ nav button[aria-current] svg { stroke-width: 2.7; }
 .tabs { position: sticky; top: var(--top); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; align-items: center; height: 45px; padding: 0 16px; gap: 6px; }
 .tabs:has(.reset) { gap: 2px; }
 /* Stats: the names stay under the quarters as you scroll */
-.pinned { position: sticky; top: calc(var(--top) + 45px); z-index: 19; margin: 0 -16px; padding: 5px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
+.pinned { position: sticky; top: calc(var(--top) + 45px); z-index: 19; margin: 0 -16px 18px; padding: 5px 16px; background: var(--bg); border-bottom: 1px solid var(--line); }
 .tab { height: 45px; flex: none; min-width: 44px; padding: 4px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--sub); border-bottom: 4px solid transparent; text-transform: uppercase; }
 .tab[aria-pressed="true"] { color: var(--ink); font-weight: 800; border-color: var(--ink); }
 .year { position: relative; height: 44px; display: flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 800; margin-right: 6px; flex: none; }
@@ -192,10 +192,9 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; font-varian
 .wrow .pair { display: flex; justify-content: center; gap: clamp(6px, 2.4vw, 14px); } .wrow b { font-size: 16px; font-weight: 800; text-align: right; }
 
 /* ── Days ── */
-.dayhead { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px 4px 16px; }
 .find { display: flex; align-items: center; gap: 8px; height: 48px; border: 2px solid var(--line); border-radius: 3px; padding: 0 12px; }
 /* Search and the filter dropdown share one row, which stays at the top as you scroll */
-.findbar { --h: 48px; position: sticky; top: var(--top); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 8px; padding: 8px 16px; }
+.findbar { --h: 48px; position: sticky; top: calc(var(--top) + 45px); z-index: 19; background: var(--bg); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 8px; padding: 8px 16px; }
 .findbar .box { font-size: 16px; border-color: var(--line); } .findbar .box.set, .findbar .box:focus { border-color: var(--ink); }
 .find:focus-within { border-color: var(--ink); } .find svg { width: 20px; height: 20px; fill: none; stroke: var(--sub); stroke-width: 2.2; stroke-linecap: round; flex: none; }
 .find input { width: 100%; border: 0; outline: 0; background: none; font-size: 16px; height: 44px; } .find input::placeholder { color: var(--sub); opacity: 1; }
@@ -226,9 +225,9 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
   html:has(.reel):not(:has(.note)), html:has(.reel):not(:has(.note)) body { overflow: hidden; overscroll-behavior: none; }
   .app:has(.reel):not(:has(.note)) { height: 100dvh; min-height: 0; padding-bottom: 0; overflow: hidden; }
   .app:has(.reel):not(:has(.note)), .app:has(.reel):not(:has(.note)) .reel, .app:has(.reel):not(:has(.note)) .reel * { touch-action: pan-x pinch-zoom; }
-  .app:has(.reel):not(:has(.note)) .reel { overflow-y: hidden; } .app:has(.reel):not(:has(.note)) .reel article { height: calc(100dvh - var(--top) - var(--bottom) - var(--nav) - 45px - 22px - var(--rise, 0px)); }
+  .app:has(.reel):not(:has(.note)) .reel { overflow-y: hidden; } .app:has(.reel):not(:has(.note)) .reel article { height: calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--mast) - 45px - 22px - var(--rise, 0px)); }
 }
-.reel article { flex: 0 0 calc(100% - 22px); scroll-snap-align: center; height: max(560px, calc(100dvh - var(--top) - var(--bottom) - var(--nav) - 45px - 22px - var(--rise, 0px))); border-radius: 6px; padding: 20px 18px 18px; display: flex; flex-direction: column; container-type: size; overflow: hidden; }
+.reel article { flex: 0 0 calc(100% - 22px); scroll-snap-align: center; height: max(560px, calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--mast) - 45px - 22px - var(--rise, 0px))); border-radius: 6px; padding: 20px 18px 18px; display: flex; flex-direction: column; container-type: size; overflow: hidden; }
 .k-white { --ink: #000; --sub: #5a5e60; background: #fff; color: #000; border: 1px solid #d3d6da; } .k-black { background: var(--night); color: #fff; } .k-light { background: #d3d6da; color: #000; } .k-gray { background: #5f6366; color: #fff; }
 .k-green { background: var(--deep-green); color: #fff; } .k-yellow { background: var(--deep-yellow); color: #000; }
 .reel h2 { font-size: 21px; margin: 0; } .reel .huge { font-weight: 900; letter-spacing: -.055em; line-height: .88; margin: 12px 0 0; font-size: var(--f, 84px); overflow-wrap: anywhere; }
@@ -252,6 +251,15 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
 .pairs { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; } .avgs { text-align: right; } .avgs b { display: block; font-size: 40px; font-weight: 900; letter-spacing: -.04em; line-height: .9; } .avgs span { font-size: 13px; font-weight: 600; }
 @container (min-height: 570px) { .airy { gap: 14px; } .airy + .airy { border-top: 1px solid #d3d6da; padding-top: 14px; } }
 @container (max-height: 540px) { .hero { gap: 5px; } .k-yellow .stand li { min-height: 28px; } .k-yellow .stand { margin-top: 8px !important; } .avgs b { font-size: 32px; } .paper .say { font-size: 16px; margin-top: 8px; } .paper h1 { margin-top: 12px; } .paper .stand li { min-height: 27px; font-size: 16px; } .weeks { gap: 3px 0; } .weeks.end { margin-top: auto; } .reel p.say { line-height: 1.2; } }
+/* With the header above them, cards are this short on most iPhones in Safari */
+@container (max-height: 489px) {
+  .paper .flag { font-size: 23px; line-height: 1; } .paper .rule { margin-top: 6px; padding: 5px 0 4px; } .paper h1 { margin-top: 10px; } .paper .say { font-size: 15px; margin-top: 6px; } .paper .stand li { min-height: 25px; }
+  .k-yellow .hero { margin-top: 8px !important; } .k-yellow .stand li { min-height: 25px; font-size: 16px; } .k-yellow .huge { margin-top: 2px !important; }
+  .weeks { gap: 2px 0; } .reel p.say { font-size: 16px; margin-top: 8px; } .reel .paper .say { font-size: 15px; margin-top: 6px; } .duel b { font-size: min(72px, 22cqw); }
+  .wins .grow > div { padding-top: 7px !important; } .wins .huge { font-size: calc(var(--f) * .88); }
+  .paper .rank, .k-yellow .rank { width: 23px; height: 23px; }
+}
+@container (max-height: 450px) { .paper .stand li, .k-yellow .stand li { min-height: 23px; } .paper .rank, .k-yellow .rank { width: 21px; height: 21px; font-size: 13px; } .k-yellow .stand { margin-top: 5px !important; } .k-yellow .stand small { font-size: 13px; white-space: nowrap; } .k-yellow .hero { --s: 36px; } .k-yellow .hero + div { padding-top: 6px !important; } .k-yellow .huge { font-size: calc(var(--f) * .85); } .hero .word { max-width: 100%; } }
 @container (max-width: 262px) { .stand.tall li, .stand li { gap: 7px; } .stand.tall li { font-size: 17px; } .stand small { font-size: 13px; min-width: 0; } .stand li { font-size: 15px; } }
 
 /* ── Enter Scores ── */

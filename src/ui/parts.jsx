@@ -45,15 +45,30 @@ export function DayCard({ e, me, labels, avg, onOpen }) {
 
 export const Chips = ({ items, value, onChange, label: l }) => <div className={"chips" + (items.length > 7 ? " many" : "")} role="group" aria-label={l}>{items.map(n => <button key={n} aria-pressed={n === value} onClick={() => onChange(n)}>{n}</button>)}</div>;
 
-export function PeriodTabs({ period, setPeriod, years, allowAll, children }) {
+/* The same header on all four tabs: the title and its two buttons scroll away, the year and quarters stay pinned */
+export function Header({ app, ...tabs }) {
+  return (
+    <>
+      <header className="mast">
+        <button className="icon" aria-label="Settings" onClick={app.openSettings}><Icon name="settings" /></button>
+        <h1 className="slab">WHORDLE</h1>
+        <button className={"icon" + (app.busy ? " spin" : "")} aria-label="Refresh scores" onClick={app.refresh} disabled={app.busy}><Icon name="refresh" /></button>
+      </header>
+      <PeriodTabs period={app.period} setPeriod={app.setPeriod} years={app.years} {...tabs} />
+    </>
+  );
+}
+
+// off: nothing is picked, because what's on screen isn't limited to one quarter
+function PeriodTabs({ period, setPeriod, years, allowAll, off, children }) {
   const { year, q, all } = period, whole = allowAll && all;
   return (
     <div className="tabs" role="group" aria-label="Quarter">
       <span className="year">{year}{years.length > 1 && <><Icon name="down" />
         <select aria-label="Year" value={year} onChange={e => setPeriod(p => ({ ...p, year: +e.target.value }))}>{years.map(y => <option key={y} value={y}>{y}</option>)}</select></>}
       </span>
-      {QUARTERS.map(x => <button key={x} className="tab" aria-pressed={!whole && q === x} onClick={() => setPeriod(p => ({ ...p, q: x, all: false }))}>{x}</button>)}
-      {allowAll && <button className="tab" aria-pressed={!!whole} onClick={() => setPeriod(p => ({ ...p, all: true }))}>All year</button>}
+      {QUARTERS.map(x => <button key={x} className="tab" aria-pressed={!off && !whole && q === x} onClick={() => setPeriod(p => ({ ...p, q: x, all: false }))}>{x}</button>)}
+      {allowAll && <button className="tab" aria-pressed={!off && !!whole} onClick={() => setPeriod(p => ({ ...p, all: true }))}>All year</button>}
       {children}
     </div>
   );

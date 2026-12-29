@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import { PLAYERS, QUARTERS } from "../lib/config.js";
 import { board, leaders, status, streaks, rivalry, usesTiebreakers, firstWords, bestWords, easiest, hardest, list, label } from "../lib/score.js";
 import { fmtShort, fmtLong, monthShort, iso, dayName, parts } from "../lib/dates.js";
-import { PeriodTabs, Rank, Word, Result, Results, Names } from "../ui/parts.jsx";
+import { Header, Rank, Word, Result, Results, Names } from "../ui/parts.jsx";
 import { Empty } from "../ui/empty.jsx";
 
 const s_ = (n, w) => n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s");
@@ -109,7 +109,7 @@ function Rivals({ rows, es }) {
 function Winners({ entries, year }) {
   const qs = QUARTERS.map(q => { const es = entries.filter(e => e.year === year && e.quarter === q); if (!es.length) return { q }; const rows = board(es, usesTiebreakers(year, q)), top = leaders(rows); return { q, top, next: rows[top.length], over: status(year, q, es).over }; });
   return (
-    <article className="k-green"><h2>{year}, quarter by quarter</h2><div className="grow">{qs.map(({ q, top, next, over }) => (
+    <article className="k-green wins"><h2>{year}, quarter by quarter</h2><div className="grow">{qs.map(({ q, top, next, over }) => (
       <div key={q} style={{ borderTop: "1px solid #ffffff55", paddingTop: 10 }}><p style={{ fontSize: 17, fontWeight: 700 }}>{q}{top ? over ? (top.length > 1 ? " winners" : " winner") : " so far" : ""}</p>
         <div className="huge" style={{ ...fit([top ? list(top.map(r => r.name)) : "Not yet", "Michelle"], .6, 11.5), margin: "4px 0 2px" }}>{top ? list(top.map(r => r.name)) : "Not yet"}</div>
         {top && <p style={{ fontSize: 16, fontWeight: 600 }}>{s_(top[0].points, "point")}{next?.behind ? `, ${over ? "won" : "ahead"} by ${next.behind}` : ""}</p>}</div>))}</div>
@@ -117,14 +117,14 @@ function Winners({ entries, year }) {
 }
 
 export default function Review({ app }) {
-  const { period, setPeriod, years, me, entries } = app, { year, q, all } = period, reel = useRef(null);
+  const { period, me, entries } = app, { year, q, all } = period, reel = useRef(null);
   const es = entries.filter(e => e.year === year && (all || e.quarter === q)), st = status(year, all ? "Q4" : q, es.filter(e => e.quarter === (all ? "Q4" : q)));
   // Leaving and coming back keeps you on the same card
   useLayoutEffect(() => { const el = reel.current; if (el) { const c = el.children[app.card.current]; if (c) el.scrollLeft = c.offsetLeft - 16; } }, [year, q, all, !es.length]);
   const p = { rows: es.length ? board(es, !all && usesTiebreakers(year, q)) : [], st, es, all, year, me, entries, name: all ? String(year) : q };
   return (
     <>
-      <PeriodTabs period={period} setPeriod={setPeriod} years={years} allowAll />
+      <Header app={app} allowAll />
       {app.note}
       {!es.length ? <Empty app={app} period={period} /> : (
         <main className="reel" ref={reel} style={{ position: "relative" }} tabIndex={0} aria-label="Review cards" onScroll={ev => { const el = ev.currentTarget, w = el.children[0].offsetWidth + 10; app.card.current = Math.round(el.scrollLeft / w); }}>
