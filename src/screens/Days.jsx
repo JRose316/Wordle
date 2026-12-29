@@ -4,7 +4,6 @@ import { easiest, hardest } from "../lib/score.js";
 import { monthName, fmtShort } from "../lib/dates.js";
 import { Icon, DayCard, Names, Results, Word } from "../ui/parts.jsx";
 
-const FILTERS = ["All", "Easiest", "Hardest", ...WEEK.map(d => DAY_ASSIGN[d])];
 const TOP = 20;
 
 const Grid = ({ e, ranked, onOpen }) => (
@@ -34,12 +33,16 @@ export default function Days({ app }) {
     io.observe(end.current);
     return () => io.disconnect();
   }, [show, es.length]);
-  const total = entries.length;
   return (
     <>
       <header className="dayhead"><h1 className="slab title">Days</h1><div style={{ display: "flex" }}>{[["cards", "Cards", false], ["grid", "Grid", true]].map(([i, l, g]) => <button key={i} className="icon" aria-label={l} aria-pressed={v.grid === g} onClick={() => set({ ...v, grid: g })}><span><Icon name={i} /></span></button>)}</div></header>
-      <label className="find"><Icon name="find" /><input type="search" value={v.find} onChange={e => set({ ...v, find: e.target.value })} placeholder={`Search ${total} days by word`} aria-label="Search by word" autoCapitalize="characters" autoCorrect="off" spellCheck="false" enterKeyHint="search" /></label>
-      <div className="tabs scroll" role="group" aria-label="Filter">{FILTERS.map(f => <button key={f} className="tab" aria-pressed={v.filter === f} onClick={ev => { ev.currentTarget.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" }); set({ ...v, filter: f }); }}>{f}</button>)}</div>
+      <div className="findbar">
+        <label className="find"><Icon name="find" /><input type="search" value={v.find} onChange={e => set({ ...v, find: e.target.value })} placeholder="Search by word" aria-label="Search by word" autoCapitalize="characters" autoCorrect="off" spellCheck="false" enterKeyHint="search" /></label>
+        <div className="pickbox"><select className={"box" + (v.filter === "All" ? "" : " set")} aria-label="Which days to show" value={v.filter} onChange={e => set({ ...v, filter: e.target.value })}>
+          <option value="All">All days</option><option>Easiest</option><option>Hardest</option>
+          <optgroup label="Picked by">{WEEK.map(d => <option key={d}>{DAY_ASSIGN[d]}</option>)}</optgroup>
+        </select><Icon name="down" /></div>
+      </div>
       {app.note}
       <main className="page">
         {v.grid && es.length > 0 && <div className="pin"><Names me={me} head /></div>}

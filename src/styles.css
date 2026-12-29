@@ -63,11 +63,8 @@ nav button[aria-current] svg { stroke-width: 2.7; }
 
 .tabs { position: sticky; top: var(--top); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; align-items: center; height: 45px; padding: 0 16px; gap: 6px; }
 .tabs:has(.reset) { gap: 2px; }
-.tabs.scroll { overflow-x: auto; scrollbar-width: none; gap: 12px; }
-.tabs.scroll::-webkit-scrollbar { display: none; }
 .tab { height: 45px; flex: none; min-width: 44px; padding: 4px 0 0; font-size: 13px; font-weight: 600; letter-spacing: .04em; color: var(--sub); border-bottom: 4px solid transparent; text-transform: uppercase; }
 .tab[aria-pressed="true"] { color: var(--ink); font-weight: 800; border-color: var(--ink); }
-.scroll .tab { min-width: 0; padding-left: 4px; padding-right: 4px; }
 .year { position: relative; height: 44px; display: flex; align-items: center; gap: 2px; font-size: 15px; font-weight: 800; margin-right: 6px; flex: none; }
 .year svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .year select { position: absolute; inset: 0; opacity: 0; width: 100%; font-size: 16px; }
@@ -181,13 +178,16 @@ table { width: 100%; border-collapse: collapse; table-layout: fixed; font-varian
 
 /* ── Days ── */
 .dayhead { display: flex; align-items: center; justify-content: space-between; padding: 8px 6px 4px 16px; }
-.find { display: flex; align-items: center; gap: 8px; height: 48px; border: 2px solid var(--line); border-radius: 3px; padding: 0 12px; margin: 0 16px; }
+.find { display: flex; align-items: center; gap: 8px; height: 48px; border: 2px solid var(--line); border-radius: 3px; padding: 0 12px; }
+/* Search and the filter dropdown share one row, which stays at the top as you scroll */
+.findbar { --h: 48px; position: sticky; top: var(--top); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 8px; padding: 8px 16px; }
+.findbar .box { font-size: 16px; border-color: var(--line); } .findbar .box.set, .findbar .box:focus { border-color: var(--ink); }
 .find:focus-within { border-color: var(--ink); } .find svg { width: 20px; height: 20px; fill: none; stroke: var(--sub); stroke-width: 2.2; stroke-linecap: round; flex: none; }
 .find input { width: 100%; border: 0; outline: 0; background: none; font-size: 16px; height: 44px; } .find input::placeholder { color: var(--sub); opacity: 1; }
 .find input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .mhead { display: flex; justify-content: space-between; align-items: baseline; padding: 20px 0 10px; } .mhead span { font-size: 14px; color: var(--sub); }
 .cards { display: grid; gap: 10px; }
-.pin { position: sticky; top: calc(var(--top) + 45px); z-index: 15; background: var(--bg); margin: 0 -6px; padding: 8px 0 7px; border-bottom: 2px solid var(--ink); }
+.pin { position: sticky; top: calc(var(--top) + 65px); z-index: 15; background: var(--bg); margin: 0 -6px; padding: 8px 0 7px; border-bottom: 2px solid var(--ink); }
 .gday { width: calc(100% + 12px); margin: 0 -6px; padding: 9px 0; border-bottom: 1px solid var(--line); display: grid; gap: 7px; }
 .gday header { display: flex; justify-content: space-between; align-items: center; padding: 0 8px; font-size: 15px; font-weight: 800; } .gday header .pair { display: flex; gap: clamp(6px, 3vw, 14px); --s: clamp(16.5px, 5.4vw, 21px); --g: 2px; }
 .gday .seven { --s: 28px; }
@@ -266,7 +266,8 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
   .fixed { font-size: 14px; padding: 0 6px; letter-spacing: -.02em; }
   .lead b { font-size: 84px; } .lead p { font-size: 17px; } .rowb { grid-template-columns: 26px 74px minmax(0, 1fr) 38px 32px; gap: 6px; }
   .four b { font-size: 40px; } .facts b { font-size: 18px; } .versus { grid-template-columns: auto minmax(0, 1fr) 34px 92px; gap: 0 7px; } .tabs { padding: 0 12px; } .reset span { padding: 7px 5px; font-size: 12px; }
-  .year { margin-right: 0; } .tabs:not(.scroll) { gap: 2px; } .tabs:not(.scroll) .tab { min-width: 32px; }
+  .findbar { grid-template-columns: minmax(0, 1fr) 112px; gap: 6px; } .find { padding: 0 8px; gap: 6px; }
+  .year { margin-right: 0; } .tabs { gap: 2px; } .tab { min-width: 32px; }
 }
 @media (max-height: 720px) { .form:has(.bad) .title { display: none; } } /* makes room for the error on short screens */
 @media (max-height: 600px) { .form { --h: 40px; --s: 31px; gap: 3px; padding-top: 3px; padding-bottom: 18px; } .form .title { font-size: 24px; } .form label, .lab { margin-bottom: 2px; } .form p.lab { font-size: 15px; } .pickname { padding-top: 4px; } .pickname .seven { margin-top: 1px; } .keys > div { gap: 5px; margin-top: 4px; } .said { min-height: 19px; padding-top: 3px; } .said.bad { margin-top: 4px; padding: 1px 6px; font-size: 13px; } }
