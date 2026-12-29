@@ -134,7 +134,7 @@ input[type="range"]::-moz-range-thumb { width: 30px; height: 30px; border-radius
 .versus li { display: contents; }
 .versus li > * { height: 44px; display: flex; align-items: center; }
 .versus b { font-size: 16px; font-weight: 800; justify-content: flex-end; } .versus b:first-child { justify-content: flex-start; white-space: nowrap; }
-.versus .d { justify-content: flex-end; gap: 5px; font-size: 15px; font-weight: 600; white-space: nowrap; } .versus .d b { font-size: 15px; }
+.versus .d { justify-content: flex-end; gap: 5px; font-size: 15px; font-weight: 600; white-space: nowrap; }
 .versus .t .fill { width: 100%; height: 14px; }
 .arrow { width: 11px; height: 9px; flex: none; }
 

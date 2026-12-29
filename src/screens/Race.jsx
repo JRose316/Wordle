@@ -71,7 +71,7 @@ function SamePoint({ entries, year, q, cut, sel }) {
       <ul className="versus num">
         {rows.map(r => { const on = r === here, d = now - r.v; return (
           <li key={r.k}><b>{r.label}</b><span className="t"><i className={"fill" + (on ? " on" : "")} style={{ width: Math.max(0, r.v) / max * 100 + "%" }} /></span><b>{r.v}</b>
-            <span className="d">{on ? <b>{r.k === nowKey ? "This quarter" : "Selected"}</b> : r.short ? `Day ${r.last} so far` : <><Arrow d={d} />{d === 0 ? "Even" : Math.abs(d) + (d > 0 ? " ahead" : " behind")}</>}</span></li>); })}
+            <span className="d">{on ? null : r.short ? `Day ${r.last} so far` : <><Arrow d={d} />{d === 0 ? "Even" : Math.abs(d) + (d > 0 ? " ahead" : " behind")}</>}</span></li>); })}
       </ul>
     </section>
   );
