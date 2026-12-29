@@ -57,7 +57,7 @@ nav button { flex: 1 1 auto; min-width: 52px; display: grid; justify-items: cent
 nav button[aria-current] { font-weight: 800; color: var(--ink); }
 nav button[aria-current] svg { stroke-width: 2.7; }
 /* Admin only: a raised tile in the middle of the bar opens Enter Scores */
-.admin { --rise: 10px; } .admin nav button { flex: 1 1 0; }
+.admin nav button { flex: 1 1 0; }
 .plus span { width: 54px; height: 54px; margin-top: -22px; display: grid; place-items: center; border-radius: 4px; background: var(--green); color: var(--on-green); box-shadow: 0 0 0 5px var(--bg); }
 .plus svg, nav .plus[aria-current] svg { width: 30px; height: 30px; stroke-width: 3; }
 .plus[aria-current] span { background: var(--ink); color: var(--bg); }
@@ -218,16 +218,20 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
 .rules td, .rules th { border-top: 1px solid var(--line); height: 44px; text-align: left; font-weight: 600; --s: 30px; } .rules td:first-child { width: 48px; } .rules td:last-child { width: 60px; text-align: right; font-weight: 800; }
 
 /* ── Review ── */
-.reel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 10px 16px 0; scroll-padding: 0 16px; }
+/* --float: the even gap between a card and the lines above and below it */
+.app { --float: 18px; }
+.reel { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: var(--float) 16px 0; scroll-padding: 0 16px; }
 .reel::-webkit-scrollbar { display: none; }
 /* Review is exactly one screen, so it only moves sideways. Very short screens, and the "couldn't refresh" note, still scroll. */
 @media (min-height: 665px) {
   html:has(.reel):not(:has(.note)), html:has(.reel):not(:has(.note)) body { overflow: hidden; overscroll-behavior: none; }
   .app:has(.reel):not(:has(.note)) { height: 100dvh; min-height: 0; padding-bottom: 0; overflow: hidden; }
   .app:has(.reel):not(:has(.note)), .app:has(.reel):not(:has(.note)) .reel, .app:has(.reel):not(:has(.note)) .reel * { touch-action: pan-x pinch-zoom; }
-  .app:has(.reel):not(:has(.note)) .reel { overflow-y: hidden; } .app:has(.reel):not(:has(.note)) .reel article { height: calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--mast) - 45px - 22px - var(--rise, 0px)); }
+  /* Nothing scrolls here, and a pinned row would add the clock's space a second time in the Home Screen app */
+  .app:has(.reel):not(:has(.note)) .tabs { position: relative; top: 0; }
+  .app:has(.reel):not(:has(.note)) .reel { overflow-y: hidden; } .app:has(.reel):not(:has(.note)) .reel article { height: calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--mast) - 45px - 2 * var(--float)); }
 }
-.reel article { flex: 0 0 calc(100% - 22px); scroll-snap-align: center; height: max(560px, calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--mast) - 45px - 22px - var(--rise, 0px))); border-radius: 6px; padding: 20px 18px 18px; display: flex; flex-direction: column; container-type: size; overflow: hidden; }
+.reel article { flex: 0 0 calc(100% - 22px); scroll-snap-align: center; height: max(560px, calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--mast) - 45px - 2 * var(--float))); border-radius: 6px; padding: 20px 18px 18px; display: flex; flex-direction: column; container-type: size; overflow: hidden; }
 .k-white { --ink: #000; --sub: #5a5e60; background: #fff; color: #000; border: 1px solid #d3d6da; } .k-black { background: var(--night); color: #fff; } .k-light { background: #d3d6da; color: #000; } .k-gray { background: #5f6366; color: #fff; }
 .k-green { background: var(--deep-green); color: #fff; } .k-yellow { background: var(--deep-yellow); color: #000; }
 .reel h2 { font-size: 21px; margin: 0; } .reel .huge { font-weight: 900; letter-spacing: -.055em; line-height: .88; margin: 12px 0 0; font-size: var(--f, 84px); overflow-wrap: anywhere; }
@@ -250,6 +254,7 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
 .k-yellow .rank.m1, .k-yellow .rank.m2, .k-yellow .rank.m3 { background: #000; color: #fff; }
 .pairs { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; } .avgs { text-align: right; } .avgs b { display: block; font-size: 40px; font-weight: 900; letter-spacing: -.04em; line-height: .9; } .avgs span { font-size: 13px; font-weight: 600; }
 @container (min-height: 570px) { .airy { gap: 14px; } .airy + .airy { border-top: 1px solid #d3d6da; padding-top: 14px; } }
+@container (max-height: 600px) { .paper .say { font-size: 16px; margin-top: 10px; } .paper h1 { margin-top: 14px; } .paper .stand li { min-height: 30px; } }
 @container (max-height: 540px) { .hero { gap: 5px; } .k-yellow .stand li { min-height: 28px; } .k-yellow .stand { margin-top: 8px !important; } .avgs b { font-size: 32px; } .paper .say { font-size: 16px; margin-top: 8px; } .paper h1 { margin-top: 12px; } .paper .stand li { min-height: 27px; font-size: 16px; } .weeks { gap: 3px 0; } .weeks.end { margin-top: auto; } .reel p.say { line-height: 1.2; } }
 /* With the header above them, cards are this short on most iPhones in Safari */
 @container (max-height: 489px) {
