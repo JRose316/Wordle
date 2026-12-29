@@ -7,7 +7,7 @@ const PATHS = {
   race: <path d="M4 4v16h16M8 9l4 4 3-2 5 6" />, stats: <path d="M5 20v-7M12 20V4M19 20v-10" />,
   days: <><rect x="4" y="5" width="16" height="15" rx="1" /><path d="M4 10h16M9 3v4M15 3v4" /></>,
   review: <><rect x="7" y="4" width="10" height="16" rx="1" /><path d="M3 7v10M21 7v10" /></>,
-  enter: <><path d="M4 20h4L19 9l-4-4L4 16z" /><path d="M13 7l4 4" /></>,
+  plus: <path d="M12 5v14M5 12h14" />,
   refresh: <path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7" />,
   settings: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
   find: <><circle cx="11" cy="11" r="6" /><path d="M16 16l4 4" /></>,

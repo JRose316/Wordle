@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import "@fontsource-variable/libre-franklin";
 import "@fontsource-variable/rokkitt";
 import "./styles.css";
@@ -14,7 +14,7 @@ import EnterScores from "./screens/EnterScores.jsx";
 import Settings from "./screens/Settings.jsx";
 
 const isAdmin = new URLSearchParams(window.location.search).get("mode") === "manage";
-const TABS = [["race", "Race"], ["stats", "Stats"], ["days", "Days"], ["review", "Review"], ...(isAdmin ? [["enter", "Enter Scores"]] : [])];
+const TABS = [["race", "Race"], ["stats", "Stats"], ["days", "Days"], ["review", "Review"]];
 const STALE = 5 * 60 * 1000;
 
 function useSettings() {
@@ -76,14 +76,17 @@ export default function App() {
   const Screen = { race: Race, stats: Stats, days: Days, review: Review }[tab];
   const day = sheet?.day && entries.find(e => e.date === sheet.day);
   return (
-    <div className="app">
+    <div className={"app" + (isAdmin ? " admin" : "")}>
       <div className="lid" />
       {tab === "enter"
         ? settled ? <>{app.note}<EnterScores entries={entries} onSave={onSave} /></> : <div className="msg"><h2>Loading scores…</h2></div>
         : data ? <Screen app={app} />
           : failed && !busy ? <div className="msg" role="alert"><h1 className="slab title">WHORDLE</h1><p style={{ fontSize: 18, fontWeight: 700 }}>The scores didn’t load. Check your connection and try again.</p><button className="btn" onClick={refresh}>Try again</button></div>
             : <div className="msg"><h1 className="slab title">WHORDLE</h1><p className="sub">Loading scores…</p></div>}
-      <nav><div>{TABS.map(([k, l]) => <button key={k} aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}><Icon name={k} />{l}</button>)}</div></nav>
+      <nav><div>{TABS.map(([k, l], i) => <Fragment key={k}>
+        {isAdmin && i === 2 && <button className="plus" aria-label="Enter Scores" aria-current={tab === "enter" ? "page" : undefined} onClick={() => go("enter")}><span><Icon name="plus" /></span></button>}
+        <button aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}><Icon name={k} />{l}</button>
+      </Fragment>)}</div></nav>
       {day && <DaySheet key={sheet.day} e={day} me={settings.me} onClose={close} />}
       {sheet?.name && <PlayerSheet name={sheet.name} title={`${period.q} ${period.year}`} entries={sheet.es} over={sheet.over} onClose={close} />}
       {sheet?.settings && <Settings settings={settings} change={p => { change(p); if ("me" in p) setSel(p.me); }} onClose={close} />}
