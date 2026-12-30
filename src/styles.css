@@ -9,7 +9,7 @@
   --sans: "Libre Franklin Variable", "Helvetica Neue", Arial, sans-serif;
   --slab: "Rokkitt Variable", Rockwell, Georgia, serif;
   --top: env(safe-area-inset-top, 0px); --bottom: env(safe-area-inset-bottom, 0px); --mast: 50px;
-  --nav: 60px; color-scheme: light;
+  color-scheme: light;
 }
 :root[data-theme="dark"] {
   --bg: #121213; --card: #1a1a1b; --line: #3a3a3c; --ink: #ffffff; --sub: #a6a8ab;
@@ -51,16 +51,40 @@ h2 { font-size: 21px; font-weight: 800; letter-spacing: -.01em; line-height: 1.2
 .block { padding-top: 30px; }
 .block > h2 { margin-bottom: 10px; }
 
-nav { position: fixed; inset: auto 0 0; z-index: 25; background: var(--bg); border-top: 1px solid var(--line); padding-bottom: var(--bottom); }
-nav > div { max-width: 480px; height: var(--nav); margin: 0 auto; display: flex; padding: 0 6px; }
-nav button { flex: 1 1 auto; min-width: 52px; display: grid; justify-items: center; align-content: center; gap: 2px; font-size: 12px; font-weight: 500; color: var(--sub); white-space: nowrap; }
-nav button[aria-current] { font-weight: 800; color: var(--ink); }
+/* ── Bottom bar: a floating pane of glass. The open tab is a glossy tile, and the plus is the app icon's green one ── */
+/* Only blur, tint, rims and shadows, because iPhone browsers can't bend what's behind the glass (WebKit bug 245510) */
+:root {
+  --tall-bar: 60px; --lift: max(8px, calc(var(--bottom) - 13px)); --nav: calc(var(--lift) + var(--tall-bar) + 4px - var(--bottom));
+  --gloss: radial-gradient(130% 110% at 18% -8%, #ffffff8c, #ffffff00 58%); --cast: 0 8px 26px #0000002b, 0 1px 4px #0000001f, 0 0 0 .5px #0000001c;
+  --glass: linear-gradient(180deg, #ffffffb8, #f1f2f499); --rim: linear-gradient(165deg, #ffffff, #ffffff80 30%, #00000014 60%, #ffffffd0);
+  --tile: linear-gradient(160deg, #92959a, #696c70 50%, #4e5154); --tile-rim: linear-gradient(160deg, #fffffff0, #ffffff40 35%, #ffffff1a 60%, #ffffff99);
+}
+:root[data-theme="dark"] {
+  --gloss: radial-gradient(130% 110% at 18% -8%, #ffffff73, #ffffff00 58%); --cast: 0 10px 28px #000000a6, 0 1px 4px #00000080, 0 0 0 .5px #00000066;
+  --glass: linear-gradient(180deg, #5c5c6280, #2c2c3080); --rim: linear-gradient(165deg, #ffffff94, #ffffff2e 28%, #ffffff12 60%, #ffffff52);
+  --tile: linear-gradient(160deg, #77777c, #4b4b50 50%, #333337);
+}
+nav { position: fixed; inset: auto 12px var(--lift); z-index: 25; }
+/* The page fades out beneath the bar */
+nav::before { content: ""; position: absolute; inset: -14px -12px calc(var(--lift) * -1); background: linear-gradient(transparent, var(--bg)); opacity: .85; pointer-events: none; }
+nav > div { position: relative; max-width: 456px; height: var(--tall-bar); margin: 0 auto; display: flex; padding: 0 5px; }
+nav > div::before { content: ""; position: absolute; inset: 0; border-radius: 19px; background: var(--glass); box-shadow: var(--cast); -webkit-backdrop-filter: blur(18px) saturate(190%); backdrop-filter: blur(18px) saturate(190%); }
+/* A 1px rim that catches the light: a gradient with everything but its edge masked away */
+nav > div::after, .lens::after, .plus span::after { content: ""; position: absolute; inset: 0; border-radius: 19px; padding: 1px; background: var(--rim); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); pointer-events: none; }
+.lens { position: absolute; top: 5px; bottom: 5px; left: calc(5px + (100% - 10px) / var(--slots) * var(--at)); width: calc((100% - 10px) / var(--slots)); border-radius: 14px; background: var(--gloss), var(--tile); box-shadow: 0 3px 9px #00000040; transition: left .38s cubic-bezier(.3, 1.35, .5, 1); }
+.lens::after { border-radius: 14px; background: var(--tile-rim); }
+nav[data-enter] .lens { opacity: 0; }
+nav button { position: relative; flex: 1 1 0; display: grid; justify-items: center; align-content: center; gap: 2px; border-radius: 14px; font-size: 12px; font-weight: 600; color: color-mix(in srgb, var(--ink) 74%, transparent); white-space: nowrap; }
+nav button[aria-current] { font-weight: 800; color: #fff; }
 nav button[aria-current] svg { stroke-width: 2.7; }
 /* Admin only: a raised tile in the middle of the bar opens Enter Scores */
-.admin nav button { flex: 1 1 0; }
-.plus span { width: 54px; height: 54px; margin-top: -22px; display: grid; place-items: center; border-radius: 4px; background: var(--green); color: var(--on-green); box-shadow: 0 0 0 5px var(--bg); }
-.plus svg, nav .plus[aria-current] svg { width: 30px; height: 30px; stroke-width: 3; }
-.plus[aria-current] span { background: var(--ink); color: var(--bg); }
+.plus span { position: relative; width: 54px; height: 54px; margin-top: -20px; display: grid; place-items: center; border-radius: 14px; color: var(--on-green); background: var(--gloss), linear-gradient(160deg, color-mix(in srgb, var(--green) 86%, #fff), var(--green) 48%, color-mix(in srgb, var(--green) 72%, #000)); box-shadow: 0 6px 16px #00000059, 0 1px 3px #00000040; }
+.plus span::after { border-radius: 14px; background: linear-gradient(160deg, #ffffffd9, #ffffff33 35%, #ffffff14 60%, #ffffff80); }
+.plus svg, nav .plus[aria-current] svg { width: 30px; height: 30px; stroke-width: 3; filter: drop-shadow(0 1px 1px #0000004d); }
+.plus[aria-current] span { color: #fff; background: var(--gloss), linear-gradient(160deg, #77777c, #3a3a3e); }
+/* The chart starts under the bar, not half behind it */
+.race > .block:first-of-type { padding-top: 74px; }
+@media (prefers-reduced-transparency: reduce) { nav > div::before { background: var(--card); } }
 
 .tabs { position: sticky; top: var(--top); z-index: 20; background: var(--bg); border-bottom: 1px solid var(--line); display: flex; align-items: center; height: 45px; padding: 0 16px; gap: 6px; }
 .tabs:has(.reset) { gap: 2px; }

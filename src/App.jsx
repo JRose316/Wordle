@@ -90,6 +90,7 @@ export default function App() {
     note: failed && data && <div className="note" role="alert"><p>Couldn’t get the latest scores. These are from {ago(data.at)}.</p><button className="btn" onClick={refresh} disabled={busy}>{busy ? "Trying..." : "Try again"}</button></div>
   };
   const Screen = { race: Race, stats: Stats, days: Days, review: Review }[tab];
+  const place = TABS.findIndex(t => t[0] === tab), slot = tab === "enter" ? 2 : place + (isAdmin && place > 1 ? 1 : 0);
   const day = sheet?.day && entries.find(e => e.date === sheet.day);
   return (
     <div className={"app" + (isAdmin ? " admin" : "") + (tab === "enter" ? " entering" : "")}>
@@ -100,7 +101,8 @@ export default function App() {
         : data ? <Screen app={app} />
           : failed && !busy ? <div className="msg" role="alert"><h1 className="slab title">WHORDLE</h1><p style={{ fontSize: 18, fontWeight: 700 }}>The scores didn’t load. Check your connection and try again.</p><button className="btn" onClick={refresh}>Try again</button></div>
             : <div className="msg"><h1 className="slab title">WHORDLE</h1><p className="sub">Loading scores…</p></div>}
-      <nav><div>{TABS.map(([k, l], i) => <Fragment key={k}>
+      {/* The glossy tile behind the open tab slides across, so it needs to know which slot it's in */}
+      <nav style={{ "--at": slot, "--slots": isAdmin ? 5 : 4 }} data-enter={tab === "enter" || undefined}><div><i className="lens" />{TABS.map(([k, l], i) => <Fragment key={k}>
         {isAdmin && i === 2 && <button className="plus" aria-label="Enter Scores" aria-current={tab === "enter" ? "page" : undefined} onClick={() => go("enter")}><span><Icon name="plus" /></span></button>}
         <button aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}><Icon name={k} />{l}</button>
       </Fragment>)}</div></nav>
