@@ -43,16 +43,14 @@
         meta("apple-mobile-web-app-status-bar-style", isNew ? "default" : "black-translucent");
       })();
     </script>
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-tiles.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-tiles-192.png" />
     <link rel="manifest" href="/manifest.json" />
     <script>
       // Added to the Home Screen from the admin or test address, the icon opens that same address.
       (function () {
         var ask = new URLSearchParams(location.search), own = ask.get("mode") === "manage" ? "admin" : ask.get("try") === "new" ? "new" : "";
         if (own) document.querySelector('link[rel="manifest"]').href = "/manifest-" + own + ".json";
-        // The new stacked tiles icon, at the test address only until Josh has seen it on an iPhone.
-        if (own === "new") document.querySelector('link[rel="apple-touch-icon"]').href = "/apple-touch-icon-tiles.png";
       })();
     </script>
     <title>Whordle</title>
