@@ -29,6 +29,7 @@ export default function EnterScores({ entries, onSave }) {
   }, [date]); // only when the date changes, so a refresh never touches what's being typed
 
   const save = async () => {
+    if (new URLSearchParams(location.search).has("bar")) { setState("error"); setMessage("This is only a preview, so nothing was saved."); return; }
     setState("saving"); setMessage("");
     const payload = { date, firstWord: firstWord.toUpperCase() || "", answer: answer.toUpperCase() || "", greens: firstWord ? greens : "", yellows: firstWord ? yellows : "", guesses: {} };
     // Blank results go as "" so they never overwrite what's in the Sheet
