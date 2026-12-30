@@ -17,6 +17,8 @@ import Settings from "./screens/Settings.jsx";
 const isAdmin = new URLSearchParams(window.location.search).get("mode") === "manage";
 const TABS = [["race", "Race"], ["stats", "Stats"], ["days", "Days"], ["review", "Review"]];
 const STALE = 5 * 60 * 1000;
+// Preview only: ?bar=1 to 5 shows a glass version of the bottom bar
+const BAR = new URLSearchParams(location.search).has("bar");
 const current = () => ({ year: +todayISO().slice(0, 4), q: quarterOf(todayISO()) });
 
 function useSettings() {
@@ -44,6 +46,8 @@ export default function App() {
   const [days, setDays] = useState({ filter: "All", find: "", month: null });
   const [period, setPeriod] = useState(() => ({ ...current(), all: false })), seen = useRef({}), now = useRef(current());
   const [intro, setIntro] = useState(wantsIntro);
+  const [bar, setBar] = useState(+new URLSearchParams(location.search).get("bar") || 0);
+  useLayoutEffect(() => { document.documentElement.dataset.bar = bar; }, [bar]);
   const card = useRef(0), scroll = useRef({}), running = useRef(false), fresh = useRef(0);
 
   const refresh = useCallback(async () => {
@@ -100,7 +104,8 @@ export default function App() {
         : data ? <Screen app={app} />
           : failed && !busy ? <div className="msg" role="alert"><h1 className="slab title">WHORDLE</h1><p style={{ fontSize: 18, fontWeight: 700 }}>The scores didn’t load. Check your connection and try again.</p><button className="btn" onClick={refresh}>Try again</button></div>
             : <div className="msg"><h1 className="slab title">WHORDLE</h1><p className="sub">Loading scores…</p></div>}
-      <nav><div>{TABS.map(([k, l], i) => <Fragment key={k}>
+      {BAR && <div className="trybar">{[0, 1, 2, 3, 4, 5].map(n => <button key={n} aria-pressed={bar === n} onClick={() => setBar(n)}>{n || "Now"}</button>)}</div>}
+      <nav style={{ "--at": tab === "enter" ? 2 : TABS.findIndex(t => t[0] === tab) + (isAdmin && TABS.findIndex(t => t[0] === tab) > 1 ? 1 : 0), "--at4": TABS.findIndex(t => t[0] === tab), "--n": isAdmin ? 5 : 4 }} data-enter={tab === "enter" || undefined}><div><i className="lens" />{TABS.map(([k, l], i) => <Fragment key={k}>
         {isAdmin && i === 2 && <button className="plus" aria-label="Enter Scores" aria-current={tab === "enter" ? "page" : undefined} onClick={() => go("enter")}><span><Icon name="plus" /></span></button>}
         <button aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}><Icon name={k} />{l}</button>
       </Fragment>)}</div></nav>
