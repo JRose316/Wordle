@@ -16,28 +16,20 @@ function Front({ rows, st, es, name, all }) {
   let head, text;
   if (all) {
     head = top.length > 1 ? [a, "and " + b, "are level"] : [a, "has the", "most points"];
-    text = `${s_(top[0].points, "point")}${gap ? `, ${gap} more than ${next.name}` : ""}. Each quarter is still its own competition.`;
+    text = `${gap ? `${gap} more than ${next.name}. ` : ""}Each quarter is still its own competition.`;
   } else if (top.length > 2) { head = [top.length + " players", st.over ? "share" : "level at", st.over ? "the win" : top[0].points]; text = list(top.map(r => r.name)) + " all have " + s_(top[0].points, "point") + "."; }
   else if (top.length === 2) { head = [a, "and " + b, st.over ? "share it" : "are tied"]; text = `${s_(top[0].points, "point")} each. ${next.name} is next, ${gap} back.`; }
   else {
     head = gap ? [a, st.over ? "wins" : "leads", "by " + gap] : [a, st.over ? "wins on" : "leads on", "tiebreak"];
     const left = st.length - last.dayNum + (last.done ? 0 : 1);
-    text = st.over ? `${next.name} finished second${third.rank === next.rank ? `, level with ${third.name}` : `. ${third.name} was third, ${third.behind} back`}.`
-      : `${next.name} needs ${gap + 1} more points than ${a} in the last ${left === 1 ? "day" : left + " days"}. ${third.rank === next.rank ? third.name + " is level with " + next.name : third.name + " is third, " + third.behind + " back"}.`;
+    text = st.over ? `${next.name} finished second${third.rank === next.rank ? `, level with ${third.name}` : `, and ${third.name} was third`}.`
+      : `${next.name} needs ${gap + 1} more points than ${a} in the last ${left === 1 ? "day" : left + " days"}${third.rank === next.rank ? `. ${third.name} is level with ${next.name}` : ""}.`;
   }
   return (
     <article className="k-white paper"><div className="slab flag">The Whordle Record</div>
       <div className="rule"><span>{fmtLong(last.date)}, {last.year}</span><span>{name}</span></div>
       <h1 className="slab" style={fit(head, .5, 11.5)}><Lines of={head} /></h1><p className="say">{text}</p>
-      <ol className="stand num end" style={{ "--n": all ? "46px" : "34px" }}>{rows.map(r => <li key={r.name}><Rank n={r.rank} plain={!r.games} />{r.name}<span /><b>{r.points.toLocaleString("en-US")}</b></li>)}</ol>
-    </article>);
-}
-
-function Standings({ rows, st, all, year }) {
-  return (
-    <article className="k-black"><h2>{all ? "Total points for " + year : st.over ? "Final standings" : "Standings so far"}</h2>
-      <ol className="stand tall num" style={{ "--n": all ? "54px" : "38px" }}>{rows.map((r, i) => <li key={r.name}><Rank n={r.rank} plain={!r.games} />{r.name}<small>{!i ? "" : r.points === rows[i - 1].points ? "Even" : rows[i - 1].points - r.points + " back"}</small><b>{r.points.toLocaleString("en-US")}</b></li>)}</ol>
-      <p style={{ fontSize: 14, fontWeight: 600, opacity: .75, paddingTop: 10 }}>Each gap is to the place above</p>
+      <ol className="stand full num" style={{ "--n": all ? "54px" : "38px" }}>{rows.map(r => <li key={r.name}><Rank n={r.rank} plain={!r.games} />{r.name}<small>{r.rank === 1 ? "" : r.behind ? r.behind + " back" : "Even"}</small><b>{r.points.toLocaleString("en-US")}</b></li>)}</ol>
     </article>);
 }
 
@@ -46,7 +38,7 @@ function Genius({ rows }) {
   const wide = Math.min(480, window.innerWidth) - 222, tall = window.innerHeight > 800 ? 54 : 40;
   let t = 17; while (t > 3 && Math.ceil(most / Math.floor(wide / (t + 2))) * (t + 2) > tall) t--;
   return (
-    <article className="k-light"><h2>Most Geniuses</h2><div className="huge num" style={fit([most], .62, 19)}>{most}</div><p className="say">{list(top.map(r => r.name))} solved in three or fewer</p>
+    <article className="k-green"><h2>Most Geniuses</h2><div className="huge num" style={fit([most], .62, 19)}>{most}</div><p className="say">{list(top.map(r => r.name))} solved in three or fewer</p>
       <div className="grow" style={{ "--t": t + "px" }}>{by.map(r => <div key={r.name} className="gen num"><span>{r.name}</span><span>{Array.from({ length: r.genius }, (_, i) => <i key={i} />)}</span><b>{r.genius}</b></div>)}</div>
     </article>);
 }
@@ -65,8 +57,8 @@ function Streak({ es, st, all, year }) {
   }
   const big = s_(b.days, "day");
   return (
-    <article className="k-green"><h2>Longest streak</h2><div className="huge num" style={fit([big], .56, 15)}>{big}</div>
-      <p className="say">{top.length > 1 ? (top.length > 3 ? top.length + " players" : list(top.map(x => x.p))) + " did it. " + w.p + "’s ran " : w.p + ", "}{b.start && fmtShort(b.start) + " to " + fmtShort(b.end)}{live ? ", and still going" : ""}</p>{grid}
+    <article className="k-black"><h2>Longest streak</h2><div className="huge num" style={fit([big], .56, 15)}>{big}</div>
+      <p className="say">{top.length > 1 ? (top.length > 3 ? top.length + " players" : list(top.map(x => x.p))) + " did it. " + w.p + "’s ran " : w.p + ", "}{b.start && (fmtShort(b.start) + " to " + fmtShort(b.end)).replace(/ (\d)/g, "\u00a0$1")}{live ? ", and still going" : ""}</p>{grid}
     </article>);
 }
 
@@ -85,7 +77,7 @@ function Words({ es, me }) {
   const a = easiest(es)[0], b = hardest(es)[0];
   if (!a) return null;
   return (
-    <article className="k-white"><div className="grow" style={{ marginTop: 0, justifyContent: "space-between" }}>{[["Easiest word", a], ["Hardest word", b]].map(([t, e]) => (
+    <article className="k-white"><div className="halves">{[["Easiest word", a], ["Hardest word", b]].map(([t, e]) => (
       <div key={t} className="hero airy" style={{ "--cap": "9cqh" }}><div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}><div><h2>{t}</h2><small>{fmtShort(e.date)}, {e.picker} picked</small></div><div className="avgs num"><b>{e.avg.toFixed(2)}</b><span>average guesses</span></div></div>
         <Word word={e.answer} answer={true} />
         <div className="pairs" style={{ "--s": "min(30px, 4.6cqh)", "--g": "3px" }}><small>1st word</small><Word word={e.firstWord} answer={e.answer} /></div>
@@ -128,7 +120,7 @@ export default function Review({ app }) {
       {app.note}
       {!es.length ? <Empty app={app} period={period} /> : (
         <main className="reel" ref={reel} style={{ position: "relative" }} tabIndex={0} aria-label="Review cards" onScroll={ev => { const el = ev.currentTarget, w = el.children[0].offsetWidth + 10; app.card.current = Math.round(el.scrollLeft / w); }}>
-          <Front {...p} /><Standings {...p} /><Genius {...p} /><Streak {...p} /><First {...p} /><Words {...p} /><Rivals {...p} />{all && <Winners {...p} />}
+          <Front {...p} /><Genius {...p} /><Streak {...p} /><First {...p} /><Words {...p} /><Rivals {...p} />{all && <Winners {...p} />}
         </main>)}
     </>
   );

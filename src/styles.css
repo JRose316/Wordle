@@ -262,28 +262,34 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
   .app:has(.reel):not(:has(.note)) .reel { overflow-y: hidden; } .app:has(.reel):not(:has(.note)) .reel article { height: calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--mast) - 45px - 2 * var(--float)); }
 }
 .reel article { flex: 0 0 calc(100% - 22px); scroll-snap-align: center; height: max(560px, calc(100dvh - var(--top) - var(--bottom) - var(--nav) - var(--mast) - 45px - 2 * var(--float))); border-radius: 6px; padding: 20px 18px 18px; display: flex; flex-direction: column; container-type: size; overflow: hidden; }
-.k-white { --ink: #000; --sub: #5a5e60; background: #fff; color: #000; border: 1px solid #d3d6da; } .k-black { background: var(--night); color: #fff; } .k-light { background: #d3d6da; color: #000; } .k-gray { background: #5f6366; color: #fff; }
+.k-white { --ink: #000; --sub: #5a5e60; background: #fff; color: #000; border: 1px solid #d3d6da; } .k-black { background: var(--night); color: #fff; } .k-gray { background: #5f6366; color: #fff; }
 .k-green { background: var(--deep-green); color: #fff; } .k-yellow { background: var(--deep-yellow); color: #000; }
 .reel h2 { font-size: 21px; margin: 0; } .reel .huge { font-weight: 900; letter-spacing: -.055em; line-height: .88; margin: 12px 0 0; font-size: var(--f, 84px); overflow-wrap: anywhere; }
-.reel p.say { font-size: 18px; font-weight: 600; line-height: 1.3; margin-top: 12px; }
+.reel p.say { text-wrap: balance; font-size: 18px; font-weight: 600; line-height: 1.3; margin-top: 12px; }
 .reel .end { margin-top: auto; } .reel .grow { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly; margin-top: 10px; }
 .reel .tile.dark { background: #000; border: 1px solid #a6a8ab; } .reel .tile.dnp { color: inherit; border-color: currentColor; }
 .stand li { display: grid; grid-template-columns: 26px 1fr auto auto; gap: 10px; align-items: center; border-top: 1px solid color-mix(in srgb, currentColor 28%, transparent); font-size: 17px; font-weight: 700; }
-.stand.tall { flex: 1; display: grid; margin-top: 16px; } .stand.tall li { font-size: 20px; } .stand b { font-weight: 800; min-width: var(--n, 34px); text-align: right; } .stand small { font-size: 15px; font-weight: 600; min-width: 62px; text-align: right; }
+.stand.full { flex: 1; display: grid; margin-top: 14px; } .stand.full li { font-size: 18px; } .stand b { font-weight: 800; min-width: var(--n, 34px); text-align: right; } .stand small { font-size: 15px; font-weight: 600; min-width: 62px; text-align: right; }
 .stand li { min-height: 33px; } .reel .rank:not(.m1):not(.m2):not(.m3) { color: inherit; }
 .paper .flag { text-align: center; font-size: 25px; } .paper .rule { border-top: 3px double #000; border-bottom: 1px solid #000; margin-top: 8px; padding: 7px 0 6px; display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
 .paper h1 { font-size: var(--f); line-height: .84; letter-spacing: -.03em; margin: 18px 0 0; } .paper .stand { border-bottom: 1px solid #000; } .paper .stand li:first-child { border-top: 1px solid #000; }
-.gen { display: grid; grid-template-columns: 72px 1fr 38px; gap: 10px; align-items: center; font-size: 16px; font-weight: 700; } .gen > span:nth-child(2) { display: flex; flex-wrap: wrap; gap: 2px; } .gen i { width: var(--t); height: var(--t); background: var(--green); border-radius: calc(var(--t) * .1); } .gen b { font-size: 20px; font-weight: 900; text-align: right; }
+.gen { display: grid; grid-template-columns: 72px 1fr 38px; gap: 10px; align-items: center; font-size: 16px; font-weight: 700; } .gen > span:nth-child(2) { display: flex; flex-wrap: wrap; gap: 2px; } .gen i { width: var(--t); height: var(--t); background: #fff; border-radius: calc(var(--t) * .1); } .gen b { font-size: 20px; font-weight: 900; text-align: right; }
 .weeks { display: grid; grid-template-columns: 38px repeat(7, 1fr); gap: 4px 0; align-items: center; justify-items: center; font-size: 14px; font-weight: 700; line-height: 1.2; } .weeks > span:nth-child(8n + 1) { justify-self: start; }
-.weeks em, .strip em { font-style: normal; border-radius: 2px; background: #ffffff33; } .weeks em { width: min(24px, 3.9cqh); height: min(24px, 3.9cqh); display: grid; place-items: center; font-weight: 800; } .weeks em.on, .strip em.on { background: #fff; color: #000; }
+.weeks em, .strip em { font-style: normal; border-radius: 2px; background: #ffffff24; } .weeks em { width: min(24px, 3.9cqh); height: min(24px, 3.9cqh); display: grid; place-items: center; font-weight: 800; } .weeks em.on, .strip em.on { background: var(--green); color: var(--on-green); }
 .strip.end { flex: 1; margin-top: 18px; } .strip { display: grid; grid-auto-rows: 1fr; grid-template-columns: 34px repeat(31, 1fr); gap: 4px 2px; align-items: center; font-size: 14px; font-weight: 700; } .strip em { height: 100%; }
+/* Two words, half the card each */
+.halves { flex: 1; display: grid; grid-template-rows: 1fr 1fr; } .halves > div { align-content: space-evenly; } .halves > div + div { border-top: 1px solid #d3d6da; padding-top: 6px; }
+@container (max-height: 489px) { .halves > div { --cap: 7.6cqh !important; gap: 3px; } .halves > div + div { padding-top: 3px; } .halves .avgs b { font-size: 28px; } .halves .hero small { font-size: 13px; line-height: 1.2; } .halves h2 { font-size: 19px; } .halves .onwhite { --s: 5.2cqh !important; gap: 3px !important; } }
+@container (max-height: 440px) { .halves > div { --cap: 7cqh !important; gap: 2px; } .halves .onwhite { --s: 4.8cqh !important; } }
+@container (max-width: 270px) { .halves > div { --cap: 40px !important; } .halves .hero small, .halves small, .halves .avgs span { font-size: 12px; white-space: nowrap; letter-spacing: -.02em; } .halves .avgs b { font-size: 30px; } }
+/* A yellow letter would vanish on the yellow card */
+.k-yellow .tile.yellow { box-shadow: inset 0 0 0 2px #fff; }
 .hero { --s: min(60px, 18.4cqw, var(--cap, 10.5cqh)); --g: 5px; display: grid; gap: 8px; } .hero small { font-size: 15px; font-weight: 600; }
 .duel { display: grid; grid-template-columns: 1fr 1fr; text-align: center; font-size: 20px; font-weight: 800; } .duel b { display: block; font-size: min(84px, 25cqw); font-weight: 900; line-height: .95; letter-spacing: -.05em; }
 .duo { display: flex; height: 26px; gap: 3px; } .when { font-size: 13px; letter-spacing: -.02em; white-space: nowrap; } .duo i { border-radius: 2px; }
 
 .k-yellow .rank.m1, .k-yellow .rank.m2, .k-yellow .rank.m3 { background: #000; color: #fff; }
 .pairs { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; } .avgs { text-align: right; } .avgs b { display: block; font-size: 40px; font-weight: 900; letter-spacing: -.04em; line-height: .9; } .avgs span { font-size: 13px; font-weight: 600; }
-@container (min-height: 570px) { .airy { gap: 14px; } .airy + .airy { border-top: 1px solid #d3d6da; padding-top: 14px; } }
 @container (max-height: 600px) { .paper .say { font-size: 16px; margin-top: 10px; } .paper h1 { margin-top: 14px; } .paper .stand li { min-height: 30px; } }
 @container (max-height: 540px) { .hero { gap: 5px; } .k-yellow .stand li { min-height: 28px; } .k-yellow .stand { margin-top: 8px !important; } .avgs b { font-size: 32px; } .paper .say { font-size: 16px; margin-top: 8px; } .paper h1 { margin-top: 12px; } .paper .stand li { min-height: 27px; font-size: 16px; } .weeks { gap: 3px 0; } .weeks.end { margin-top: auto; } .reel p.say { line-height: 1.2; } }
 /* With the header above them, cards are this short on most iPhones in Safari */
@@ -297,7 +303,7 @@ dialog[open] { animation: up .24s ease-out; } @keyframes up { from { transform: 
 }
 @container (max-height: 450px) { .rival .huge { font-size: calc(var(--f) * .8); } .rival .duel b { font-size: 60px; } .paper .stand li, .k-yellow .stand li { min-height: 23px; } .paper .rank, .k-yellow .rank { width: 21px; height: 21px; font-size: 13px; } .k-yellow .stand { margin-top: 5px !important; } .k-yellow .stand small { font-size: 13px; white-space: nowrap; } .k-yellow .hero { --s: 36px; } .k-yellow .hero + div { padding-top: 6px !important; } .k-yellow .huge { font-size: calc(var(--f) * .85); } .hero .word { max-width: 100%; } }
 @container (max-width: 310px) { .when { font-size: 11px; letter-spacing: -.04em; } }
-@container (max-width: 262px) { .stand.tall li, .stand li { gap: 7px; } .stand.tall li { font-size: 17px; } .stand small { font-size: 13px; min-width: 0; } .stand li { font-size: 15px; } }
+@container (max-width: 262px) { .stand li, .stand.full li { gap: 7px; } .stand.full li { font-size: 16px; } .stand small { font-size: 13px; min-width: 0; } .stand li { font-size: 15px; } }
 
 /* ── Enter Scores ── */
 /* Fills exactly one screen: the boxes grow and shrink with the phone's height */
