@@ -15,12 +15,12 @@ function Front({ rows, st, es, name, all }) {
   const gap = next ? next.behind : 0, [a, b] = top.map(r => r.name);
   let head, text;
   if (all) {
-    head = top.length > 1 ? [a, "and " + b, "are level"] : [a, "has the", "most points"];
-    text = `${gap ? `${gap} more than ${next.name}. ` : ""}Each quarter is still its own competition.`;
-  } else if (top.length > 2) { head = [top.length + " players", st.over ? "share" : "level at", st.over ? "the win" : top[0].points]; text = list(top.map(r => r.name)) + " all have " + s_(top[0].points, "point") + "."; }
-  else if (top.length === 2) { head = [a, "and " + b, st.over ? "share it" : "are tied"]; text = `${s_(top[0].points, "point")} each. ${next.name} is next, ${gap} back.`; }
+    head = top.length > 1 ? [a, "and " + b, st.over ? "were level" : "are level"] : [a, st.over ? "had the" : "has the", "most points"];
+    text = `${gap ? `${gap} more than ${next.name}. ` : ""}${st.over ? "Each quarter was" : "Each quarter is still"} its own competition.`;
+  } else if (top.length > 2) { head = [top.length + " players", st.over ? "shared" : "level at", st.over ? "the win" : top[0].points]; text = list(top.map(r => r.name)) + (st.over ? " all had " : " all have ") + s_(top[0].points, "point") + "."; }
+  else if (top.length === 2) { head = [a, "and " + b, st.over ? "shared it" : "are tied"]; text = `${s_(top[0].points, "point")} each. ${next.name} ${st.over ? "was" : "is"} next, ${gap} back.`; }
   else {
-    head = gap ? [a, st.over ? "wins" : "leads", "by " + gap] : [a, st.over ? "wins on" : "leads on", "tiebreak"];
+    head = gap ? [a, st.over ? "won" : "leads", "by " + gap] : [a, st.over ? "won on" : "leads on", "tiebreak"];
     const left = st.length - last.dayNum + (last.done ? 0 : 1);
     text = st.over ? `${next.name} finished second${third.rank === next.rank ? `, level with ${third.name}` : `, and ${third.name} was third`}.`
       : `${next.name} needs ${gap + 1} more points than ${a} in the last ${left === 1 ? "day" : left + " days"}${third.rank === next.rank ? `. ${third.name} is level with ${next.name}` : ""}.`;
@@ -85,11 +85,11 @@ function Words({ es, me }) {
     </article>);
 }
 
-function Rivals({ rows, es }) {
+function Rivals({ rows, es, st }) {
   const r = rivalry(rows, es), sum = Math.max(1, r.aWins + r.bWins), a = r.a.name, b = r.b.name;
   const lastDays = es.filter(e => e.guesses[a] != null && e.guesses[b] != null).slice(-6), n = lastDays.length, big = r.gap ? s_(r.gap, "point") : "Even";
   return (
-    <article className="k-gray rival"><h2>Closest rivalry</h2><div className="huge num" style={fit([big], .57, 15)}>{big}</div><p className="say">{r.gap ? `is all that separates ${a} and ${b}` : `${a} and ${b} have the same score`}</p>
+    <article className="k-gray rival"><h2>Closest rivalry</h2><div className="huge num" style={fit([big], .57, 15)}>{big}</div><p className="say">{r.gap ? `${st.over ? "was all that separated" : "is all that separates"} ${a} and ${b}` : `${a} and ${b} ${st.over ? "finished with" : "have"} the same score`}</p>
       <div className="grow num"><div className="beat"><p style={{ fontSize: 17, fontWeight: 700, marginBottom: 14 }}>Days each beat the other</p><div className="duel"><div><b>{r.aWins}</b>{a}</div><div><b>{r.bWins}</b>{b}</div></div>
         <div className="duo" style={{ marginTop: 16 }} aria-hidden="true"><i style={{ width: r.aWins / sum * 100 + "%", background: "#fff" }} /><i style={{ flex: 1, background: "#ffffff66" }} /></div><p style={{ fontSize: 15, fontWeight: 600, marginTop: 8 }}>Same result on {s_(r.even, "day")}</p></div>
         {n > 0 && <div><p style={{ fontSize: 17, fontWeight: 700, marginBottom: 8 }}>Their last {n === 1 ? "day" : n + " days"}</p><div style={{ display: "grid", gridTemplateColumns: `72px repeat(${n}, 1fr)`, gap: "6px 0", alignItems: "center", justifyItems: "center", fontSize: 15, fontWeight: 700, "--s": "clamp(26px, 8.4cqw, 32px)" }}>
@@ -99,7 +99,7 @@ function Rivals({ rows, es }) {
 }
 
 function Winners({ entries, year }) {
-  const qs = QUARTERS.map(q => { const es = entries.filter(e => e.year === year && e.quarter === q); if (!es.length) return { q }; const rows = board(es, usesTiebreakers(year, q)), top = leaders(rows); return { q, top, next: rows[top.length], over: status(year, q, es).over }; });
+  const qs = QUARTERS.map(q => { const es = entries.filter(e => e.year === year && e.quarter === q); if (!es.length) return { q }; const rows = board(es, usesTiebreakers(year, q)), top = leaders(rows); return { q, top, next: rows[top.length], over: status(year, q, es, entries).over }; });
   return (
     <article className="k-green wins"><h2>{year}, quarter by quarter</h2><div className="grow">{qs.map(({ q, top, next, over }) => (
       <div key={q} style={{ borderTop: "1px solid #ffffff55", paddingTop: 10 }}><p style={{ fontSize: 17, fontWeight: 700 }}>{q}{top ? over ? (top.length > 1 ? " winners" : " winner") : " so far" : ""}</p>
@@ -110,7 +110,7 @@ function Winners({ entries, year }) {
 
 export default function Review({ app }) {
   const { period, me, entries } = app, { year, q, all } = period, reel = useRef(null);
-  const es = entries.filter(e => e.year === year && (all || e.quarter === q)), st = status(year, all ? "Q4" : q, es.filter(e => e.quarter === (all ? "Q4" : q)));
+  const es = entries.filter(e => e.year === year && (all || e.quarter === q)), st = status(year, all ? "Q4" : q, es.filter(e => e.quarter === (all ? "Q4" : q)), entries);
   // Leaving and coming back keeps you on the same card
   useLayoutEffect(() => { const el = reel.current; if (el) { const c = el.children[app.card.current]; if (c) el.scrollLeft = c.offsetLeft - 16; } }, [year, q, all, !es.length]);
   const p = { rows: es.length ? board(es, !all && usesTiebreakers(year, q)) : [], st, es, all, year, me, entries, name: all ? String(year) : q };

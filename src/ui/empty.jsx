@@ -9,7 +9,7 @@ export function Empty({ app, period }) {
   let last = null;
   if (prior) {
     const es = app.entries.filter(e => e.year === prior.year && e.quarter === prior.quarter), rows = board(es, usesTiebreakers(prior.year, prior.quarter));
-    const top = leaders(rows), next = rows[top.length], over = status(prior.year, prior.quarter, es).over;
+    const top = leaders(rows), next = rows[top.length], over = status(prior.year, prior.quarter, es, app.entries).over;
     last = { q: prior.quarter, year: prior.year, text: `${list(top.map(r => r.name))} ${top.length > 1 ? (over ? "shared" : "are tied in") : over ? "won" : top.length === 1 ? "leads" : ""} ${prior.quarter}`, by: top.length === 1 && next && next.behind ? `by ${next.behind} point${next.behind === 1 ? "" : "s"}` : `with ${top[0].points} points` };
   }
   return (

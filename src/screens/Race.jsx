@@ -94,7 +94,7 @@ export default function Race({ app }) {
   const all = entries.filter(e => e.year === year && e.quarter === q);
   const at = slid && slid.key === key ? Math.min(slid.i, all.length - 1) : all.length - 1;
   const moved = at < all.length - 1, now = all.slice(0, at + 1), last = now[at];
-  const st = status(year, q, all);
+  const st = status(year, q, all, entries);
   const rows = board(now, usesTiebreakers(year, q)), none = !last && blank(year, q);
   const sel = app.sel && app.sel !== "Everyone" ? app.sel : rows[0].name;
   const max = Math.max(1, ...rows.map(r => r.points));

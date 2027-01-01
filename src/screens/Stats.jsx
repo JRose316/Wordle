@@ -58,7 +58,7 @@ const Words = ({ title, rows, right, onOpen }) => !rows.length ? null : (
 export default function Stats({ app }) {
   const { period, me, openDay } = app, { year, q, all } = period;
   const es = app.entries.filter(e => e.year === year && (all || e.quarter === q));
-  const st = status(year, all ? "Q4" : q, es), sel = app.sel || me || EVERY;
+  const st = status(year, all ? "Q4" : q, es, app.entries), sel = app.sel || me || EVERY;
   // Best and worst go by the two decimals on screen, so days that look tied are called out together.
   const days = weekdays(es, sel === EVERY ? null : sel).map(d => ({ ...d, avg: d.avg == null ? null : d.avg.toFixed(2) }));
   const known = days.filter(d => d.avg != null).map(d => +d.avg), low = Math.min(...known), high = Math.max(...known), differ = low < high;

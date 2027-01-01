@@ -104,11 +104,13 @@ export function race(entries) {
   });
 }
 
-export function status(year, q, entries) {
+// A quarter is over once its last day has all seven scores, once the next quarter has any, or a few days after it ends
+export function status(year, q, entries, everything = entries) {
   const info = quarterInfo(year, q), today = todayISO();
   const complete = entries.filter(e => e.done).length;
   const last = entries[entries.length - 1];
-  const over = (last && last.date === info.end && last.done) || daysBetween(info.end, today) > 3;
+  const later = everything.some(e => e.date > info.end && Object.values(e.guesses).some(g => g != null));
+  const over = Boolean((last && last.date === info.end && last.done) || later || daysBetween(info.end, today) > 3);
   return { ...info, complete, left: Math.max(0, info.length - complete), over, started: today >= info.start, current: today >= info.start && today <= info.end };
 }
 
